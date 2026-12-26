@@ -1,0 +1,30 @@
+node_modules/
+.DS_Store
+*.log
+*.apk
+*.aab
+.env
+.env.*
+coverage/
+
+# Local runtime data (accounts, library, caches, generated feeds)
+data/cache.json
+data/cache.json.tmp
+data/home.json
+data/home.json.tmp
+data/beforetube.db*
+
+# Release downloads served by the local app (built artifacts, not source)
+dist/
+
+# Android build outputs, downloaded toolchains/runtimes, and signing secrets
+.cache/
+android/build/
+android/.gradle/
+android/local.properties
+android/keystore/
+android/keystore.properties
+android/app/src/main/assets/beforetube/
+android/app/src/main/jniLibs/
+android/app/src/main/obj/
+android/.idea/

@@ -1,0 +1,23 @@
+BeforeTube is an open-source, YouTube-style archive with one hard rule: every video shown or played is verified as published strictly before November 30, 2022. Nothing from the cutoff day or later ever reaches the player.
+
+This app is self-contained. It bundles its own server and Node.js runtime and runs entirely on your phone:
+• No account, hosting, or setup required.
+• Accounts and your library (Watch later, Liked, History, Subscriptions, custom playlists) are stored only on this device.
+• No ads, no analytics, no trackers, no third-party SDKs.
+• Internet access is only used to fetch video metadata, thumbnails, and playback from YouTube.
+
+VIDEO SURFACES
+• Home feed: date-verified picks across ten categories, plus “Surprise me”.
+• Search: live YouTube video search where every candidate is date-checked server-side.
+• Channels: search channels, then walk a channel’s uploads from oldest to newest. The walk stops at the first verified upload on or after the cutoff or a live broadcast.
+• Watch page: the YouTube player only mounts after the date is verified. Shows channel, verified publish date, views, description, Like / Save / Share, and related pre-cutoff videos.
+• Channel & search pages, custom playlists with reordering, Watch later, Liked videos, History with resume position, and Subscriptions.
+
+OPEN SOURCE
+BeforeTube is free software under the MIT License. The app is built from the exact same zero-dependency web app and server that you can self-host or install as a PWA. Source code, build instructions, and the full privacy policy are linked inside the app.
+
+NOTES
+• Requires Android 7.0 or newer (arm64 devices).
+• Playback uses YouTube’s official IFrame embed; videos still need an internet connection.
+• The archive checks publish dates; titles, view counts, and thumbnails reflect YouTube today.
+• Not affiliated with YouTube or Google.

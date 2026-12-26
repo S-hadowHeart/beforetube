@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest an improvement to BeforeTube.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests are welcome. Please remember BeforeTube's hard rule: **no video published on or after November 30, 2022 may ever be displayed or played**, and anything unverifiable is blocked. Requests that weaken that guarantee will not be accepted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the need or the friction you're running into — not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: Describe the feature or change, including how it should behave when offline, on mobile, or for guest users where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or other designs you thought about.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - UI / UX
+        - Player
+        - Search / channels / extraction
+        - Library / playlists / accounts
+        - PWA / offline
+        - Android app
+        - Hosting / deployment
+        - Docs / launch / SEO
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This request keeps the November 30, 2022 cutoff enforced fail-closed on every surface.
+          required: true
+        - label: I understand the web app intentionally has zero npm dependencies unless discussed first.
+          required: false

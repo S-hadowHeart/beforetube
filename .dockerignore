@@ -1,0 +1,22 @@
+# Version control, local runtime data, and secrets never belong in the image.
+.git
+.github
+.gitignore
+.env
+.env.*
+.DS_Store
+*.log
+
+# Local state (SQLite database, caches, generated home feed)
+data
+
+# Release artifacts and toolchains
+dist
+.cache
+android
+node_modules
+coverage
+
+# Not needed at runtime
+tests
+docs

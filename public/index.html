@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <title>BeforeTube — YouTube before Nov 30, 2022</title>
+    <meta
+      name="description"
+      content="BeforeTube is an open-source, YouTube-style archive that only shows videos published before November 30, 2022. Search anything, browse channels, build playlists — every video is date-verified."
+    />
+    <link rel="canonical" href="{{SITE_URL}}/" />
+
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BeforeTube" />
+    <meta property="og:title" content="BeforeTube — YouTube, frozen before Nov 30, 2022" />
+    <meta
+      property="og:description"
+      content="A YouTube-style archive where every video is verified as published before November 30, 2022. Open source, self-hostable, installable on Android."
+    />
+    <meta property="og:url" content="{{SITE_URL}}/" />
+    <meta property="og:image" content="{{SITE_URL}}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BeforeTube — YouTube, frozen just before November 30, 2022." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BeforeTube — YouTube, frozen before Nov 30, 2022" />
+    <meta name="twitter:description" content="An open-source YouTube-style archive that only shows videos published before November 30, 2022. Every video is date-verified." />
+    <meta name="twitter:image" content="{{SITE_URL}}/og-image.png" />
+    <meta name="application-name" content="BeforeTube" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BeforeTube" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="color-scheme" content="dark" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
+    <link rel="stylesheet" href="/css/v2.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "{{SITE_URL}}/#website",
+            "url": "{{SITE_URL}}/",
+            "name": "BeforeTube",
+            "alternateName": "BeforeTube V2",
+            "description": "A YouTube-style archive that only shows videos published before November 30, 2022.",
+            "inLanguage": "en",
+            "publisher": { "@id": "{{SITE_URL}}/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "{{SITE_URL}}/#organization",
+            "name": "BeforeTube",
+            "url": "{{SITE_URL}}/",
+            "logo": "{{SITE_URL}}/icons/icon-512.png",
+            "sameAs": ["{{REPO_URL}}"]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "{{SITE_URL}}/#app",
+            "name": "BeforeTube",
+            "url": "{{SITE_URL}}/",
+            "applicationCategory": "EntertainmentApplication",
+            "operatingSystem": "Web, Android",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://opensource.org/license/mit",
+            "description": "A YouTube-style viewer with one hard rule: every displayed or playable video is verified as published strictly before November 30, 2022. Includes playlists, likes, history, subscriptions, and a persistent custom player."
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="topbar">
+      <div class="topbar__left">
+        <button
+          class="icon-btn menu-btn"
+          id="menu-btn"
+          type="button"
+          aria-label="Open navigation"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a class="brand" href="#/" aria-label="BeforeTube home">
+          <svg class="brand__mark" width="36" height="28" viewBox="0 0 42 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="bt-mark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff4d5e" />
+                <stop offset="1" stop-color="#e6002e" />
+              </linearGradient>
+            </defs>
+            <rect width="42" height="32" rx="9" fill="url(#bt-mark)" />
+            <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+            <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="url(#bt-mark)" stroke-width="2.2" />
+            <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span class="brand__name">Before<span>Tube</span></span>
+        </a>
+      </div>
+
+      <form class="search" id="search-form" role="search" autocomplete="off">
+        <div class="search__field">
+          <input
+            id="search-input"
+            name="q"
+            type="search"
+            placeholder="Search YouTube before Nov 30, 2022"
+            aria-label="Search YouTube before November 30, 2022"
+            maxlength="120"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <button class="search__clear" id="search-clear" type="button" aria-label="Clear search" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <button class="search__submit" type="submit" aria-label="Search">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.6-3.6" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="topbar__right">
+        <a class="cutoff-pill" href="#/about" title="Only videos published before Nov 30, 2022">
+          <span class="cutoff-pill__dot" aria-hidden="true"></span>
+          <span class="cutoff-pill__label">Cutoff</span>
+          <strong>Nov 30, 2022</strong>
+        </a>
+        <button
+          class="icon-btn install-btn"
+          id="install-btn"
+          type="button"
+          data-action="install-app"
+          aria-label="Install BeforeTube app"
+          title="Install app"
+          hidden
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+          </svg>
+        </button>
+        <div id="topbar-account" class="topbar-account"></div>
+      </div>
+    </header>
+
+    <div class="layout">
+        <aside id="sidebar" class="sidebar" aria-label="Primary navigation"></aside>
+        <button id="scrim" class="scrim" type="button" aria-label="Close navigation" tabindex="-1" hidden></button>
+        <main id="main" class="main" tabindex="-1">
+          <div class="boot-fallback">
+            <p class="eyebrow">YOUTUBE, FROZEN BEFORE NOV 30, 2022</p>
+            <h1>Only videos published before November 30, 2022.</h1>
+            <p>
+              BeforeTube is an open-source YouTube-style archive. Search anything, browse channels, and build
+              playlists — every video is checked against the cutoff, and anything published on or after
+              November 30, 2022 is blocked.
+            </p>
+            <p class="boot-fallback__links">
+              <a href="/about">How BeforeTube works</a> ·
+              <a href="/android">Android app</a> ·
+              <a href="/privacy">Privacy</a> ·
+              <a href="#/">Open the app</a>
+            </p>
+          </div>
+        </main>
+      </div>
+
+      <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+      <div id="modal-root"></div>
+
+      <noscript>
+        <div class="noscript">BeforeTube needs JavaScript to search and date-check videos.</div>
+      </noscript>
+      <script type="module" src="/js/app.js"></script>
+    </body>
+</html>

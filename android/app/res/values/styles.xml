@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark, chrome-less shell that matches the web app's top bar (#0b0b0d). -->
+    <style name="AppTheme.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bt_bg</item>
+        <item name="android:colorBackground">@color/bt_bg</item>
+        <item name="android:statusBarColor">@color/bt_bg</item>
+        <item name="android:navigationBarColor">@color/bt_bg</item>
+        <item name="android:colorAccent">@color/bt_accent</item>
+        <item name="android:colorPrimary">@color/bt_bg</item>
+        <item name="android:colorPrimaryDark">@color/bt_bg</item>
+        <item name="android:textColorPrimary">@color/bt_text</item>
+        <item name="android:textColorSecondary">@color/bt_muted</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="AppTheme" parent="AppTheme.Base" />
+</resources>

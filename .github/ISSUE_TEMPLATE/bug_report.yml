@@ -1,0 +1,81 @@
+name: Bug report
+description: Report something that is broken (not a security or cutoff-bypass issue).
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve BeforeTube! Please do **not** use this form for cutoff bypasses or security issues — read [SECURITY.md](https://github.com/OWNER/beforetube/blob/main/SECURITY.md) and report those privately instead.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen?
+      multiple: true
+      options:
+        - Home feed
+        - Search (videos)
+        - Channels (search, channel page, upload walk)
+        - Watch page, player, or miniplayer
+        - Playlists / Watch later / Library
+        - Likes, history, or subscriptions
+        - Accounts (register / sign in / sign out)
+        - About / Android / Privacy pages
+        - PWA install or service worker / offline behavior
+        - Android APK
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: "When I ..., BeforeTube ... but I expected ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include video IDs, search queries, Playlist names, or channel IDs where relevant. If the bug involves a specific video, include its publish date.
+      placeholder: |
+        1. Open http://...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release tag, commit SHA, or "main as of DATE".
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser (and version if known), Node.js version, and whether you use a hosted site, self-hosted server, PWA, or APK.
+      placeholder: "e.g. macOS 15, Chrome 131, Node 24.11, self-hosted; or Android 15, APK 2.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots, or network details
+      description: Paste server log lines or API responses. Remove passwords, cookies, and personal data first.
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this isn't a duplicate.
+          required: true
+        - label: I did not include passwords, session cookies, or private information.
+          required: true
+        - label: This is not a private security report (those go through SECURITY.md).
+          required: true

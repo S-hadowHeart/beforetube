@@ -1,0 +1,41 @@
+{
+  "name": "beforetube",
+  "version": "2.0.0",
+  "private": true,
+  "description": "An open-source YouTube-style archive that only shows videos verified as published before November 30, 2022. Zero npm dependencies, installable PWA, and a self-contained Android app.",
+  "license": "MIT",
+  "author": "BeforeTube contributors",
+  "homepage": "https://github.com/OWNER/beforetube#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/beforetube.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OWNER/beforetube/issues"
+  },
+  "keywords": [
+    "youtube",
+    "archive",
+    "time-capsule",
+    "beforetube",
+    "pwa",
+    "android",
+    "nodejs",
+    "zero-dependencies",
+    "self-hosted",
+    "open-source"
+  ],
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "refresh-home": "node scripts/refresh-home.js",
+    "test": "node --test tests/",
+    "brand": "node scripts/build-brand-assets.mjs",
+    "configure": "node scripts/configure-repo.mjs",
+    "android:build": "node scripts/build-android.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

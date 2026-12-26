@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 35 enforces edge-to-edge for targetSdk 35. The web app manages its own
+         spacing, so opt out and let the system keep the status/navigation bars
+         outside the WebView. -->
+    <style name="AppTheme" parent="AppTheme.Base">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

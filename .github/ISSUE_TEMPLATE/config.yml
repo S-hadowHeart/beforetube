@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue or cutoff bypass (privately)
+    url: https://github.com/OWNER/beforetube/security/advisories/new
+    about: Do not open a public issue for vulnerabilities or ways to bypass the Nov 30, 2022 cutoff. Please report them privately here.
+  - name: Read the contribution guide first
+    url: https://github.com/OWNER/beforetube/blob/main/CONTRIBUTING.md
+    about: Development setup, tests, coding style, and how to propose changes.

@@ -1,0 +1,6 @@
+First release of the self-contained Android app.
+
+• Bundled Node.js runtime and server — no hosting needed.
+• Verified pre-Nov 30, 2022 date cutoff on every surface.
+• Home feed, search, channels, watch page, playlists, Watch later, likes, history, and subscriptions saved on-device.
+• Built-in About, Android install, and privacy pages.
