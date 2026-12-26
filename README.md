@@ -1,11 +1,11 @@
 # BeforeTube
 
-[![CI](https://github.com/S-hadowHeart/beforetube/actions/workflows/ci.yml/badge.svg)](https://github.com/S-hadowHeart/beforetube/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js 22.13+](https://img.shields.io/badge/node-%E2%89%A522.13-3c873a.svg)](package.json)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#run-it)
 [![PWA ready](https://img.shields.io/badge/PWA-installable-5a0fc8.svg)](#install-options)
 [![Android APK](https://img.shields.io/badge/Android-self--contained%20APK-3ddc84.svg)](https://github.com/S-hadowHeart/beforetube/releases/latest)
+[![Static overview](https://img.shields.io/badge/overview-GitHub%20Pages-222.svg)](https://s-hadowheart.github.io/beforetube/)
 
 **A YouTube-style archive with one hard rule: every video shown or played must be
 verified as published strictly before November 30, 2022.** Not in the home feed,
@@ -383,6 +383,11 @@ Obtainium, IzzyOnDroid, F-Droid, Play Store constraints).
   with a persistent disk and health check.
 - **Any PaaS / VPS / Fly.io / Railway:** one process, persistent volume at the
   data directory, HTTPS in front, `PUBLIC_URL`, `REPO_URL`, `SECURE_COOKIES=1`.
+- **Static overview (GitHub Pages):** <https://s-hadowheart.github.io/beforetube/>
+  hosts the landing page plus About / Android / Privacy, built from `site/` by
+  `npm run pages:build` and published to the `gh-pages` branch. GitHub Pages
+  only serves static files, so the live app still needs the Node server above
+  (or use the Android APK).
 - **Env vars:** `PORT`, `HOST`, `PUBLIC_URL` (alias `SITE_URL`), `REPO_URL`,
   `SECURE_COOKIES`, `BEFORETUBE_DATA_DIR`.
 - Serve the APK from your instance by placing it at
@@ -426,9 +431,13 @@ data/
   .gitkeep                Keeps the empty data directory in git
   home.json               Generated, date-verified home feed seed (gitignored; optional)
   beforetube.db*, cache.json   Runtime state (created automatically, gitignored)
+site/
+  index.html              Landing page source for the GitHub Pages static overview
+  pages.css               Extra styles appended to site.css for the Pages build
 scripts/
   build-brand-assets.mjs  Regenerates icons, favicons, og-image.png (macOS sips)
-  configure-repo.mjs      Replaces S-hadowHeart/beforetube placeholders with your repo
+  build-pages.mjs         Builds the static GitHub Pages overview into .cache/pages
+  configure-repo.mjs      Replaces the placeholder repo slug with your own
   build-android.mjs       Gradle-free APK build (aapt2, javac, d8, clang, apksigner)
   refresh-home.js         Rebuilds data/home.json from live verified YouTube data
 android/                  Native Android shell source (Java + JNI + manifest/res)
@@ -443,7 +452,7 @@ docs/
   ANDROID.md              Install, verification, building, testing, publishing the APK
   LAUNCH.md               Launch kit: channel rules, ready-to-post copy, release checklist
 Dockerfile, .dockerignore, render.yaml
-.github/                  CI workflow, issue templates, PR template
+.github/                  Issue templates, PR template (CI workflow)
 ```
 
 ## Tests

@@ -32,6 +32,7 @@
     "refresh-home": "node scripts/refresh-home.js",
     "test": "node --test tests/",
     "brand": "node scripts/build-brand-assets.mjs",
+    "pages:build": "node scripts/build-pages.mjs",
     "configure": "node scripts/configure-repo.mjs",
     "android:build": "node scripts/build-android.mjs"
   },
