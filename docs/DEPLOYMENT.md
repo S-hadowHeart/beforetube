@@ -42,7 +42,7 @@ The defaults are `HOST=127.0.0.1`, `PORT=3001`, data in `./data/`.
 | `HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` in containers / on PaaS. Keep `127.0.0.1` behind a local reverse proxy. |
 | `PUBLIC_URL` | derived from the request (`Host` / `X-Forwarded-Host`, `X-Forwarded-Proto`) | Public origin, e.g. `https://beforetube.example`. Used for canonical/Open Graph/Twitter URLs, JSON-LD, `robots.txt` (`Sitemap:`), `sitemap.xml`, `llms.txt`, and the `/download/...` release fallback. No trailing slash. |
 | `SITE_URL` | — | Fallback alias for `PUBLIC_URL` (used only when `PUBLIC_URL` is unset). |
-| `REPO_URL` | `https://github.com/OWNER/beforetube` | Source repository. Drives footer/repository links, the issue template URLs on the rendered pages, and the release-page fallback for APK downloads. Run `node scripts/configure-repo.mjs owner/repo` once before publishing to bake in your default. |
+| `REPO_URL` | `https://github.com/S-hadowHeart/beforetube` | Source repository. Drives footer/repository links, the issue template URLs on the rendered pages, and the release-page fallback for APK downloads. Run `node scripts/configure-repo.mjs owner/repo` once before publishing to bake in your default. |
 | `SECURE_COOKIES` | unset | Set to `1` when the site is served over HTTPS. Adds `; Secure` to the `bt_session` cookie. Not enabled by default so plain-HTTP local/LAN use keeps working. |
 | `BEFORETUBE_DATA_DIR` | `<repo>/data` | Directory for `beforetube.db` (SQLite), `home.json`, and `cache.json`. In Docker this is `/app/data`. |
 

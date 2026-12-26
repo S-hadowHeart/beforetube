@@ -37,7 +37,7 @@ repo, picking the domain, pushing, posting, and submitting to directories.
    node scripts/configure-repo.mjs <owner>/beforetube
    ```
 
-   This replaces every `OWNER/beforetube` placeholder in the README, license
+   This replaces every `S-hadowHeart/beforetube` placeholder in the README, license
    pages, issue templates, `package.json`, and docs. Run
    `grep -rn "OWNER/" --exclude-dir=.git --exclude-dir=.cache --exclude-dir=dist --exclude-dir=android/build .`
    afterwards; only `scripts/configure-repo.mjs` itself should mention the
@@ -381,7 +381,7 @@ If you want numbers:
 
 - MIT license, README with badges/screenshots/architecture, CONTRIBUTING,
   CODE_OF_CONDUCT, SECURITY, issue forms, PR template, CI workflow
-- `scripts/configure-repo.mjs` to rewrite every `OWNER/beforetube` link
+- `scripts/configure-repo.mjs` to rewrite every `S-hadowHeart/beforetube` link
 - `/about`, `/android`, `/privacy` pages with canonical/OG/JSON-LD metadata
 - `robots.txt`, `sitemap.xml`, `llms.txt`, PWA manifest and service worker
 - Self-host assets: Dockerfile, `.dockerignore`, `render.yaml`, deployment

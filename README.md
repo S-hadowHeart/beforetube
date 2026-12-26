@@ -1,11 +1,11 @@
 # BeforeTube
 
-[![CI](https://github.com/OWNER/beforetube/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/beforetube/actions/workflows/ci.yml)
+[![CI](https://github.com/S-hadowHeart/beforetube/actions/workflows/ci.yml/badge.svg)](https://github.com/S-hadowHeart/beforetube/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js 22.13+](https://img.shields.io/badge/node-%E2%89%A522.13-3c873a.svg)](package.json)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#run-it)
 [![PWA ready](https://img.shields.io/badge/PWA-installable-5a0fc8.svg)](#install-options)
-[![Android APK](https://img.shields.io/badge/Android-self--contained%20APK-3ddc84.svg)](https://github.com/OWNER/beforetube/releases/latest)
+[![Android APK](https://img.shields.io/badge/Android-self--contained%20APK-3ddc84.svg)](https://github.com/S-hadowHeart/beforetube/releases/latest)
 
 **A YouTube-style archive with one hard rule: every video shown or played must be
 verified as published strictly before November 30, 2022.** Not in the home feed,
@@ -46,7 +46,7 @@ no tracking, no ads.** Accounts and libraries live in a local SQLite database vi
 Requires **Node.js 22.13 or newer** (Node 24 LTS recommended; tested on Node 26).
 
 ```bash
-git clone https://github.com/OWNER/beforetube.git
+git clone https://github.com/S-hadowHeart/beforetube.git
 cd beforetube
 npm test        # offline test suite, no network access
 npm start       # http://127.0.0.1:3001
@@ -84,7 +84,7 @@ APK as a first-run seed.
   `/about`, `/android`, `/privacy` work offline; API calls and videos need the
   network.
 - **Android APK:** download `beforetube-android.apk` from
-  [GitHub Releases](https://github.com/OWNER/beforetube/releases/latest), or use
+  [GitHub Releases](https://github.com/S-hadowHeart/beforetube/releases/latest), or use
   the **Download APK** button on `/android` when the server has `dist/` mounted.
   Verify against the published `.sha256` file. Built without Gradle; checked
   statically (signature, manifest, alignment, size) and runtime-tested on an
@@ -428,7 +428,7 @@ data/
   beforetube.db*, cache.json   Runtime state (created automatically, gitignored)
 scripts/
   build-brand-assets.mjs  Regenerates icons, favicons, og-image.png (macOS sips)
-  configure-repo.mjs      Replaces OWNER/beforetube placeholders with your repo
+  configure-repo.mjs      Replaces S-hadowHeart/beforetube placeholders with your repo
   build-android.mjs       Gradle-free APK build (aapt2, javac, d8, clang, apksigner)
   refresh-home.js         Rebuilds data/home.json from live verified YouTube data
 android/                  Native Android shell source (Java + JNI + manifest/res)

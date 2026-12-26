@@ -36,7 +36,7 @@ the cutoff still holds.
 ## Development setup
 
 ```bash
-git clone https://github.com/OWNER/beforetube.git
+git clone https://github.com/S-hadowHeart/beforetube.git
 cd beforetube
 npm test
 npm start        # http://127.0.0.1:3001

@@ -71,7 +71,7 @@ store — watch Releases, or use [Obtainium](https://obtainium.imranr.dev/) with
 the repository URL.
 
 > **Prefer no warnings at all?** Install the hosted site as a PWA instead
-> (Chrome → Install app). See the [`/android`](https://github.com/OWNER/beforetube/blob/main/public/android.html)
+> (Chrome → Install app). See the [`/android`](https://github.com/S-hadowHeart/beforetube/blob/main/public/android.html)
 > page for the side-by-side comparison.
 
 ## Verify the download
@@ -80,7 +80,7 @@ Release checksum (arm64-v8a, version 2.0.0 / versionCode 20000, built
 2026-12-26):
 
 ```
-f26a02cc3707dff9a8e01f5c60483a51cbd6c4d628ccfbb6c864df6c723dc908  BeforeTube-Android.apk
+b7c34a62ace10e3084fd0333be5807859956b32e574ee32d7a6536b653cae713  BeforeTube-Android.apk
 ```
 
 - Size: 26,276,936 bytes (~25.1 MB).
@@ -163,7 +163,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"      # macOS default: ~/Library/Android/
 ### Build
 
 ```bash
-git clone https://github.com/OWNER/beforetube.git
+git clone https://github.com/S-hadowHeart/beforetube.git
 cd beforetube
 JAVA_HOME=/path/to/jdk17 ANDROID_HOME="$ANDROID_HOME" npm run android:build
 # → dist/beforetube-android.apk
@@ -289,13 +289,15 @@ errors.
 
 Before the first public release (only the repository owner can do these):
 
-1. **Pick the real repository slug and bake it in** (also updates the `OWNER/`
-   badges and links in the README, license footer, pages, and Android docs):
+1. **Repository slug** (already configured for `S-hadowHeart/beforetube`). For
+   a fork or renamed repo, bake in the new slug (also updates badges, footer,
+   pages, and docs):
    ```bash
    node scripts/configure-repo.mjs <owner>/<repo>
    ```
 2. **Tag a GitHub release** (e.g. `v2.0.0`, target `main`), with a title and
-   notes (use `fastlane/metadata/android/en-US/changelogs/20000.txt` as a base).
+   notes (use the template below, based on
+   `fastlane/metadata/android/en-US/changelogs/20000.txt`).
 3. **Upload release assets:**
    `dist/beforetube-android.apk` and `dist/beforetube-android.apk.sha256`.
    (The `.idsig` file is optional; upload it if your release process uses v4
@@ -303,10 +305,10 @@ Before the first public release (only the repository owner can do these):
 4. **Verify the published artifact** by downloading it and checking the
    SHA-256 again, and confirm `GET /download/beforetube-android.apk` on your
    hosted instance either serves your `dist/` copy or redirects to the release.
-5. **Update the checksum** in this file and in the `/android` page if you
-   rebuild the APK after configuring the repo (the checksum changes on every
-   rebuild — the current one was built from the placeholder repo config).
-   Better: configure the repo first, rebuild once, then publish that APK.
+5. **Keep checksums in sync.** The checksum above matches the `v2.0.0` release
+   APK built after configuring the repo. Every rebuild produces a new checksum
+   (signing timestamps change); update this file and the release notes when you
+   upload a rebuilt APK.
 6. **Record the signing certificate** in the release notes (optional but helps
    users and repositories verify continuity): `b0eaff5c…dd14e`.
 
@@ -319,7 +321,7 @@ Self-contained APK: bundles its own Node.js server, runs entirely on the phone.
 No hosting, no account, no ads, no trackers.
 
 - arm64-v8a, Android 7.0+ (minSdk 24), targetSdk 35, ~25 MB
-- SHA-256: `f26a02cc3707dff9a8e01f5c60483a51cbd6c4d628ccfbb6c864df6c723dc908`
+- SHA-256: `b7c34a62ace10e3084fd0333be5807859956b32e574ee32d7a6536b653cae713`
 - Signing certificate SHA-256: `b0eaff5c5ab17ef066ef3eeb38353f7442b303b50f80c8979ebf053d8abdd14e`
 
 Assets:

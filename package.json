@@ -5,13 +5,13 @@
   "description": "An open-source YouTube-style archive that only shows videos verified as published before November 30, 2022. Zero npm dependencies, installable PWA, and a self-contained Android app.",
   "license": "MIT",
   "author": "BeforeTube contributors",
-  "homepage": "https://github.com/OWNER/beforetube#readme",
+  "homepage": "https://github.com/S-hadowHeart/beforetube#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/OWNER/beforetube.git"
+    "url": "https://github.com/S-hadowHeart/beforetube.git"
   },
   "bugs": {
-    "url": "https://github.com/OWNER/beforetube/issues"
+    "url": "https://github.com/S-hadowHeart/beforetube/issues"
   },
   "keywords": [
     "youtube",

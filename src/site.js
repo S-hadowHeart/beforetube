@@ -11,7 +11,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const PUBLIC_DIR = path.join(ROOT, 'public');
 export const DIST_DIR = path.join(ROOT, 'dist');
 
-const DEFAULT_REPO_URL = 'https://github.com/OWNER/beforetube';
+const DEFAULT_REPO_URL = 'https://github.com/S-hadowHeart/beforetube';
 
 export const SITE_PAGES = [
   {
