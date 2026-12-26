@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeforeTube privacy policy — no tracking, local accounts</title>
+    <meta
+      name="description"
+      content="BeforeTube has no analytics, no ads, and no third-party tracking. Accounts, playlists, and history stay on the machine or phone running the app."
+    />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://s-hadowheart.github.io/beforetube/privacy.html" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/site.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="BeforeTube" />
+    <meta property="og:title" content="BeforeTube privacy policy" />
+    <meta
+      property="og:description"
+      content="No analytics, ads, or third-party tracking. Accounts and libraries stay on the machine or phone running BeforeTube."
+    />
+    <meta property="og:url" content="https://s-hadowheart.github.io/beforetube/privacy.html" />
+    <meta property="og:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BeforeTube privacy policy" />
+    <meta name="twitter:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "BeforeTube privacy policy",
+            "url": "https://s-hadowheart.github.io/beforetube/privacy.html",
+            "description": "BeforeTube has no analytics, ads, or third-party tracking. Accounts and libraries stay local.",
+            "dateModified": "2026-12-26",
+            "isPartOf": { "@type": "WebSite", "name": "BeforeTube", "url": "https://s-hadowheart.github.io/beforetube/" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "BeforeTube", "item": "https://s-hadowheart.github.io/beforetube/" },
+              { "@type": "ListItem", "position": 2, "name": "Privacy", "item": "https://s-hadowheart.github.io/beforetube/privacy.html" }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-head">
+      <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+        <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+          <rect width="42" height="32" rx="9" fill="#ff3b50" />
+          <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+          <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+          <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>Before<span>Tube</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="about.html">About</a>
+        <a href="android.html">Android app</a>
+        <a href="privacy.html" class="is-active" aria-current="page">Privacy</a>
+        <a href="https://github.com/S-hadowHeart/beforetube">Source code</a>
+        <a class="nav-cta" href="index.html#run">Run it</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="pages-note"><strong>Static overview on GitHub Pages.</strong> The live app needs a Node.js server — <a href="index.html#run">run or deploy it yourself</a>. The <a href="android.html">Android APK</a> runs without hosting.</div>
+      <div class="wrap wrap--narrow">
+        <header class="legal-head">
+          <div class="eyebrow eyebrow--dot">PRIVACY POLICY</div>
+          <h1>Your archive stays yours.</h1>
+          <p>
+            BeforeTube has no analytics, no advertising, no social widgets, and no third-party
+            trackers. This page explains exactly what is stored, where, and what leaves your device.
+          </p>
+          <p style="margin-top: 14px"><span class="legal-meta">Effective December 26, 2026</span></p>
+        </header>
+
+        <article class="legal">
+          <h2>1. The short version</h2>
+          <ul>
+            <li><strong>No accounts on BeforeTube’s servers.</strong> Usernames and passwords are stored only on the machine or phone running the BeforeTube server — that may be your own computer, a self-hosted instance, a community instance, or the APK on your phone.</li>
+            <li><strong>No tracking.</strong> BeforeTube sets no analytics cookies, runs no fingerprinting, and embeds no third-party scripts in its own pages. The only cookie it sets is the necessary session cookie for local accounts.</li>
+            <li><strong>No selling or sharing data.</strong> The project has no user data to sell or share. Whoever runs a hosted instance controls that instance’s server and database.</li>
+            <li><strong>Videos come from YouTube.</strong> Playback uses YouTube’s official embedded player, which loads directly from Google. Google’s privacy policy applies to that part.</li>
+          </ul>
+
+          <h2>2. What is stored and where</h2>
+          <h3>In your browser (guest use)</h3>
+          <p>
+            If you don’t sign in, your Watch later list, custom playlists, liked videos, watch history
+            (including resume positions), subscriptions, and player preferences are kept in your
+            browser’s <code>localStorage</code> under keys starting with <code>beforetube.v2.</code>.
+            Nothing in that list is sent to the BeforeTube project. It stays on your device and can
+            be cleared by clearing site data or using the in-app reset options.
+          </p>
+          <h3>In the local account database (signed in)</h3>
+          <p>
+            If the instance offers local accounts and you register, the server stores in a SQLite
+            file on that machine: your username, optional display name, a one-way password hash made
+            with <code>scrypt</code> and a random salt, your library (playlists, likes, history,
+            subscriptions), and hashed session tokens with expiry dates. Passwords are never stored
+            in plain text. A random session token is stored in an <code>HttpOnly</code>,
+            <code>SameSite=Lax</code> cookie named <code>bt_session</code>; it is not readable by
+            page scripts. When you sign in, guest saves from that browser are merged into your
+            account so nothing is lost.
+          </p>
+          <h3>In the Android app</h3>
+          <p>
+            The self-contained APK runs its own BeforeTube server on <code>127.0.0.1</code> inside
+            the app. Its SQLite database and browser storage live in the app’s private storage on
+            your phone. Uninstalling the app removes them.
+          </p>
+
+          <h2>3. What leaves your device</h2>
+          <p>BeforeTube’s server fetches public YouTube pages and data to do its job:</p>
+          <ul>
+            <li>Search queries are sent to YouTube’s public web endpoints to find candidate videos. A query you type is therefore visible to YouTube, like any web request to YouTube.</li>
+            <li>Video and channel metadata (titles, descriptions, view counts, publish dates, channel art, thumbnails) is fetched from YouTube and cached temporarily on the server to verify the publish-date cutoff.</li>
+            <li>When you watch, YouTube’s IFrame player and its supporting scripts are loaded directly by your browser or app from YouTube/Google, along with the video stream and thumbnail images. Google receives your IP address, browser/device information, and cookies it sets for its own domains, under Google’s own policies.</li>
+            <li>If you open a link to GitHub, a release download, or another site, that site’s own policies apply.</li>
+          </ul>
+          <p>
+            BeforeTube itself does not send your library, username, password, or history to the
+            project or to YouTube.
+          </p>
+
+          <h2>4. Server logs and hosting</h2>
+          <p>
+            The stock server writes diagnostics to its console (for example, an upstream feed could
+            not be loaded). It does not build user profiles and has no analytics endpoint. A hosting
+            provider, reverse proxy, or the person running a community instance may keep standard
+            access logs (such as IP address, time, and requested URL); those are controlled by that
+            operator, not by the BeforeTube project. For a self-contained deployment, see the
+            repository’s <code>docs/DEPLOYMENT.md</code>.
+          </p>
+
+          <h2>5. Cookies and browser storage</h2>
+          <ul>
+            <li><code>bt_session</code> — strictly necessary to keep you signed in to a local account. It expires after 30 days or when you sign out.</li>
+            <li><code>beforetube.v2.*</code> localStorage keys — guest library and player preferences (for example autoplay, volume, mute, playback speed, captions). The service worker caches app shell files so the interface opens offline.</li>
+            <li>YouTube/Google may set their own cookies when the embedded player or thumbnails load. BeforeTube does not control those.</li>
+          </ul>
+
+          <h2>6. Your choices and rights</h2>
+          <ul>
+            <li><strong>Clear guest data:</strong> use “Reset guest library” in the app, or clear site data in your browser.</li>
+            <li><strong>Delete account data:</strong> because accounts live in the instance’s local database, the operator of that instance can remove a user and their library from <code>data/beforetube.db</code>. If you self-host or use the APK, you control this file yourself. You can also ask the operator of any community instance where you registered.</li>
+            <li><strong>Control YouTube requests:</strong> avoid playing videos or viewing thumbnails if you do not want requests to Google; installing a content blocker or using a browser with one is up to you and may affect playback.</li>
+            <li>Depending on where you live (for example under GDPR or CCPA), you may have rights to access, correct, export, or delete personal data. Since the project holds none, those requests go to the operator of the instance holding your account data, or are self-service when you run your own instance.</li>
+          </ul>
+
+          <h2>7. Children’s privacy</h2>
+          <p>
+            BeforeTube is a general-audience archive viewer and is not directed at children under 13.
+            It does not knowingly collect personal information from children — it does not collect
+            personal information from anyone at the project level. Content playable through YouTube
+            embeds is controlled by YouTube and the video owner.
+          </p>
+
+          <h2>8. Security</h2>
+          <p>
+            Passwords are hashed with scrypt, session tokens are random and stored hashed, cookies
+            are HttpOnly, and mutating API requests require same-origin JSON requests. No method is
+            perfect; if you find a vulnerability, please report it privately as described in
+            <code>SECURITY.md</code> in the repository. If you use a hosted instance you do not
+            operate, remember that its operator has access to its database.
+          </p>
+
+          <h2>9. Changes to this policy</h2>
+          <p>
+            If this policy changes, the effective date on this page will be updated and the change
+            will be visible in the public repository’s history. Material changes will be described
+            in the release notes.
+          </p>
+
+          <h2>10. Contact</h2>
+          <p>
+            Questions about this policy or the project can be raised in the
+            <a href="https://github.com/S-hadowHeart/beforetube/issues">public issue tracker</a>. BeforeTube is an independent open-source
+            project and is not affiliated with or endorsed by YouTube or Google.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="site-foot__inner">
+          <div>
+            <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+              <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+                <rect width="42" height="32" rx="9" fill="#ff3b50" />
+                <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+                <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+                <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span>Before<span>Tube</span></span>
+            </a>
+            <p>
+              An independent, open-source archive viewer for YouTube before November 30, 2022. Not
+              affiliated with or endorsed by YouTube or Google.
+            </p>
+          </div>
+          <div>
+            <h3>BeforeTube</h3>
+            <ul>
+              <li><a href="index.html#run">Run it</a></li>
+              <li><a href="about.html">How it works</a></li>
+              <li><a href="android.html">Android app</a></li>
+              <li><a href="privacy.html">Privacy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Project</h3>
+            <ul>
+              <li><a href="https://github.com/S-hadowHeart/beforetube">Source code</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/releases/latest">Releases</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/issues">Issues</a></li>
+              <li><a href="about.html">In-app about page</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-foot__legal">
+          <span>© 2026 BeforeTube contributors · MIT License</span>
+          <span>YouTube is a trademark of Google LLC.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

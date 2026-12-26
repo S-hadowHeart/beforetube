@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeforeTube for Android — self-contained APK and PWA install</title>
+    <meta
+      name="description"
+      content="Install BeforeTube on Android: use the installable web app (no APK, no unknown-source warnings) or download the self-contained APK that bundles its own Node.js server."
+    />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://s-hadowheart.github.io/beforetube/android.html" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/site.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="BeforeTube" />
+    <meta property="og:title" content="BeforeTube for Android — install the PWA or the self-contained APK" />
+    <meta
+      property="og:description"
+      content="Two ways to run the pre-Nov 30, 2022 YouTube archive on Android. The web app installs without any APK; the APK bundles its own server and needs no hosting."
+    />
+    <meta property="og:url" content="https://s-hadowheart.github.io/beforetube/android.html" />
+    <meta property="og:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BeforeTube for Android — PWA or self-contained APK" />
+    <meta name="twitter:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "BeforeTube for Android",
+            "operatingSystem": "Android",
+            "applicationCategory": "EntertainmentApplication",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://opensource.org/license/mit",
+            "downloadUrl": "https://github.com/S-hadowHeart/beforetube/releases/latest",
+            "installUrl": "https://s-hadowheart.github.io/beforetube/android.html",
+            "description": "A self-contained Android app that bundles the BeforeTube Node.js server, plus an installable web app. Both only show videos verified as published before November 30, 2022.",
+            "featureList": [
+              "Bundled local Node.js server, no hosting required",
+              "Verified November 30, 2022 publish-date cutoff",
+              "Persistent player with miniplayer",
+              "Playlists, likes, watch later, history, subscriptions",
+              "Local accounts stored on the device"
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "BeforeTube", "item": "https://s-hadowheart.github.io/beforetube/" },
+              { "@type": "ListItem", "position": 2, "name": "Android", "item": "https://s-hadowheart.github.io/beforetube/android.html" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Why does Android warn about installing the APK?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Android blocks apps from outside the Play Store by default, and Play Protect shows an 'unrecognized app' warning for new sideloaded APKs even when they are safe. Only install the APK from this project's official release, check the SHA-256 checksum, and choose Install anyway when you trust the source."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a Play Store version?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Not currently. New personal Google Play developer accounts must run a closed test with at least 12 testers for 14 continuous days before applying for production access, and Play policies around WebView-based apps are strict. Until then, install the web app from this site or sideload the APK from GitHub releases."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the Android app need a server or account?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The APK bundles its own Node.js runtime and BeforeTube server, which runs on 127.0.0.1 on the phone. Accounts and libraries are stored in the app's private storage. Internet access is only needed to fetch metadata and stream videos from YouTube."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-head">
+      <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+        <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+          <rect width="42" height="32" rx="9" fill="#ff3b50" />
+          <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+          <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+          <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>Before<span>Tube</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="about.html">About</a>
+        <a href="android.html" class="is-active" aria-current="page">Android app</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/S-hadowHeart/beforetube">Source code</a>
+        <a class="nav-cta" href="index.html#run">Run it</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="pages-note"><strong>Static overview on GitHub Pages.</strong> The live app needs a Node.js server — <a href="index.html#run">run or deploy it yourself</a>. The <a href="android.html">Android APK</a> runs without hosting.</div>
+      <div class="wrap">
+        <section class="hero">
+          <div>
+            <div class="eyebrow eyebrow--dot">BEFORETUBE FOR ANDROID</div>
+            <h1>Install it in two taps — <em>or bring your own server.</em></h1>
+            <p class="hero-lead">
+              There are two ways to run BeforeTube on Android. The
+              <strong>installable web app</strong> adds no APK and never triggers Android’s
+              unknown-source warnings. The <strong>self-contained APK</strong> bundles its own
+              Node.js server, so it runs without any hosting at all.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--primary btn--big" href="#pwa">Install as a web app</a>
+              <a class="btn btn--ghost btn--big" href="#apk">Download the APK</a>
+            </div>
+            <div class="hero-note">
+              <span><b>No account required</b></span>
+              <span><b>No ads, no tracking</b></span>
+              <span><b>MIT licensed</b></span>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <img
+              class="shot"
+              src="media/screenshot-home.png"
+              width="800"
+              height="610"
+              alt="BeforeTube running as a full-screen app on Android, showing the date-verified home feed"
+            />
+            <figcaption class="shot-caption">The same app on the web, as an installed PWA, and in the Android APK.</figcaption>
+          </figure>
+        </section>
+      </div>
+
+      <section class="section" id="pwa">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">OPTION 1 · RECOMMENDED</div>
+            <h2>Install the web app (PWA)</h2>
+            <p>
+              BeforeTube is a progressive web app. When you open this site over HTTPS in Chrome, the
+              browser can install it like a native app: home-screen icon, full-screen window, and an
+              app shell that opens even when you’re offline. No APK, no “unknown sources” settings, no
+              Play Protect warning.
+            </p>
+          </div>
+          <div class="grid grid--two">
+            <article class="card">
+              <span class="card__glyph card__glyph--green" aria-hidden="true">1</span>
+              <h3>Open this site in Chrome on Android</h3>
+              <p>
+                Tap the <strong>Install app</strong> button below if it’s enabled, or use Chrome’s
+                <strong>⋮</strong> menu and pick <strong>Install app</strong> (sometimes shown as
+                <strong>Add to Home screen</strong>).
+              </p>
+              <div class="btn-row">
+                <button class="btn btn--primary btn--small" type="button" data-pwa-install data-label-ready="Install BeforeTube" hidden>
+                  Install BeforeTube
+                </button>
+                <a class="btn btn--ghost btn--small" href="index.html#run">Open BeforeTube</a>
+              </div>
+              <p data-pwa-waiting>
+                <small>
+                  If the button above isn’t available, your browser hasn’t offered the install prompt
+                  yet — open BeforeTube first, then use the browser menu. On iPhone and iPad, use
+                  Safari’s <strong>Share → Add to Home Screen</strong>. Install prompts require HTTPS,
+                  so they work on the hosted site but not on a plain-HTTP self-hosted address.
+                </small>
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph" aria-hidden="true">2</span>
+              <h3>What you get</h3>
+              <ul class="check-list" style="grid-template-columns: 1fr; margin-top: 0">
+                <li>Its own icon and splash screen, opens without browser tabs.</li>
+                <li>App interface cached for offline launching; video still streams from YouTube.</li>
+                <li>Updates automatically the next time you open it online.</li>
+                <li>Works on Android, iPhone/iPad, Windows, macOS, ChromeOS and Linux.</li>
+                <li>Uses the same local accounts and library as this browser.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="callout callout--amber" style="margin-top: 16px">
+            <span class="callout__icon" aria-hidden="true">!</span>
+            <div>
+              <strong>Requires a hosted HTTPS copy.</strong> A browser only allows installing a web app
+              from HTTPS (or <code>localhost</code> for development). The APK below has no such
+              requirement because it serves itself from inside the app.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="apk">
+        <div class="wrap">
+          <div class="download-card">
+            <div>
+              <div class="eyebrow">OPTION 2 · SELF-CONTAINED APK</div>
+              <h2>BeforeTube for Android</h2>
+              <p>
+                A real APK that carries its own Node.js runtime and the BeforeTube server inside the
+                app. On launch it starts a private server on <code>127.0.0.1</code> and shows it in a
+                full-screen WebView — no hosting, no account, no developer machine. Your library is
+                stored on the phone.
+              </p>
+              <div class="btn-row">
+                <a class="btn btn--primary btn--big" href="https://github.com/S-hadowHeart/beforetube/releases/latest/download/beforetube-android.apk">
+                  Download APK
+                </a>
+                <a class="btn btn--ghost btn--big" href="https://github.com/S-hadowHeart/beforetube/releases/latest">All releases</a>
+              </div>
+              <p class="hero-note">
+                <span><b>Verify:</b> <a href="https://github.com/S-hadowHeart/beforetube/releases/latest/download/beforetube-android.apk.sha256">SHA-256 checksum</a></span>
+                <span><b>Source:</b> <a href="https://github.com/S-hadowHeart/beforetube/tree/main/android">android/</a></span>
+              </p>
+            </div>
+            <div class="download-meta">
+              <div class="meta-chip">
+                <small>Version</small>
+                <strong>2.0.0</strong>
+              </div>
+              <div class="meta-chip">
+                <small>License</small>
+                <strong>MIT</strong>
+              </div>
+              <div class="meta-chip">
+                <small>Architecture</small>
+                <strong>arm64-v8a</strong>
+              </div>
+              <div class="meta-chip">
+                <small>Android</small>
+                <strong>7.0+ (minSdk 24)</strong>
+              </div>
+              <div class="meta-chip meta-chip--wide">
+                <small>What’s inside</small>
+                <strong>Node.js 24 runtime · BeforeTube server · WebView shell</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="wrap" style="padding: 0">
+            <div class="section-head" style="padding-top: 34px; margin-bottom: 14px">
+              <h2>Installing the APK without the runaround</h2>
+              <p>
+                Android is cautious about apps from outside the Play Store. Here is exactly what each
+                prompt means and what to tap.
+              </p>
+            </div>
+            <ol class="steps">
+              <li>
+                <strong>Download the APK</strong>
+                <p>
+                  Tap <strong>Download APK</strong> above, or download the asset from the GitHub
+                  release. Use the official link on this site or the repository’s Releases page —
+                  nowhere else.
+                </p>
+              </li>
+              <li>
+                <strong>Open the downloaded file</strong>
+                <p>
+                  Pull down the notification shade and tap the finished download. If Android asks,
+                  allow your browser or Files app to <strong>install unknown apps</strong>:
+                  Settings → Apps → Special access → Install unknown apps.
+                </p>
+              </li>
+              <li>
+                <strong>If Play Protect warns you</strong>
+                <p>
+                  New sideloaded apps often show <em>“Unsafe app blocked”</em> or <em>“App wasn’t
+                  scanned”</em>. That is Play Protect saying it doesn’t recognise the developer — not
+                  that it found malware. Tap <strong>More details → Install anyway</strong>, but only
+                  if you trust the source and the checksum matches.
+                </p>
+              </li>
+              <li>
+                <strong>Open BeforeTube</strong>
+                <p>
+                  The first launch takes a few seconds while the bundled server starts. After that,
+                  the app opens like any other. Videos still stream through YouTube’s official embed,
+                  so videos need an internet connection.
+                </p>
+              </li>
+            </ol>
+            <div class="callout callout--green" style="margin-top: 18px">
+              <span class="callout__icon" aria-hidden="true">✓</span>
+              <div>
+                <strong>Check the download.</strong> The SHA-256 checksum of the current build is
+                published at <a href="https://github.com/S-hadowHeart/beforetube/releases/latest/download/beforetube-android.apk.sha256">/download/beforetube-android.apk.sha256</a>.
+                On recent Android versions you can copy it and compare with a checksum tool; on any
+                computer, run <code>shasum -a 256 BeforeTube-Android.apk</code>.
+              </div>
+            </div>
+            <div class="callout callout--amber" style="margin-top: 12px">
+              <span class="callout__icon" aria-hidden="true">!</span>
+              <div>
+                <strong>Why isn’t it on Google Play?</strong> New personal Play developer accounts must
+                run a closed test with at least 12 testers opted in for 14 continuous days before
+                they can apply for production access, and Play’s webview policy makes plain
+                website-wrappers risky. BeforeTube is published as source, tagged GitHub releases,
+                and an installable PWA instead. If you want it on Play, you can build and submit it
+                yourself under Google’s policies — the source and build notes are in the repository.
+              </div>
+            </div>
+            <div class="callout" style="margin-top: 12px">
+              <span class="callout__icon" aria-hidden="true">i</span>
+              <div>
+                <strong>Updates and your library.</strong> To update the APK, install a newer release
+                over the old one. It upgrades in place as long as it is signed with the same key, and
+                your accounts and library are kept. Because the APK is not distributed through a store,
+                it won’t update by itself — watch the repository’s Releases page, or use
+                <a href="https://obtainium.imranr.dev/">Obtainium</a> to track releases. Keep your own
+                library backed up if you switch signing keys: Android requires uninstalling first,
+                which erases app data.
+              </div>
+            </div>
+            <div class="proof">
+              <figure class="proof__art">
+                <img
+                  src="media/screenshot-android.png"
+                  width="507"
+                  height="1100"
+                  loading="lazy"
+                  alt="The BeforeTube Android APK running on an Android 15 emulator with no hosted server, showing the date-verified home feed"
+                />
+              </figure>
+              <div class="proof__copy">
+                <div class="eyebrow">VERIFIED BUILD</div>
+                <h3>Runs on its own on Android</h3>
+                <p>
+                  This is the release APK, installed on a clean Android 15 emulator with no BeforeTube
+                  server running anywhere else. It extracted the bundled web app, started its own
+                  Node.js server on <code>127.0.0.1:47821</code>, passed the health check and loaded the
+                  home feed.
+                </p>
+                <ul class="check-list" style="grid-template-columns: 1fr; margin-top: 14px">
+                  <li>Home feed loaded from the bundled server, with no hosting</li>
+                  <li>On-device accounts, playlists and sessions survived a force-stop relaunch</li>
+                  <li>Watch page played through YouTube’s embed</li>
+                  <li>Videos published on or after Nov 30, 2022 were rejected with <code>403</code></li>
+                </ul>
+                <div class="btn-row">
+                  <a class="btn btn--ghost btn--small" href="https://github.com/S-hadowHeart/beforetube/blob/main/docs/ANDROID.md">Build &amp; test notes</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">WHICH SHOULD I PICK?</div>
+            <h2>PWA vs APK at a glance</h2>
+          </div>
+          <div class="grid grid--two">
+            <article class="card">
+              <span class="card__glyph card__glyph--green" aria-hidden="true">◉</span>
+              <h3>Choose the web app (PWA) if…</h3>
+              <ul class="check-list" style="grid-template-columns: 1fr; margin-top: 0">
+                <li>You use a hosted BeforeTube site, or you’re on iPhone/iPad.</li>
+                <li>You want zero install warnings and automatic updates.</li>
+                <li>You want to install on desktop too.</li>
+                <li>You’re okay with playback needing an internet connection (it always does).</li>
+              </ul>
+              <div class="btn-row"><a class="btn btn--ghost btn--small" href="index.html#run">How to run it</a></div>
+            </article>
+            <article class="card">
+              <span class="card__glyph" aria-hidden="true">▣</span>
+              <h3>Choose the APK if…</h3>
+              <ul class="check-list" style="grid-template-columns: 1fr; margin-top: 0">
+                <li>You don’t want to run or pay for a server.</li>
+                <li>You’re on Android and happy to allow an install from your browser once.</li>
+                <li>You want the whole app — server included — offline on your phone.</li>
+                <li>You can check a checksum and trust the GitHub release.</li>
+              </ul>
+              <div class="btn-row"><a class="btn btn--ghost btn--small" href="#apk">Get the APK</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap wrap--narrow">
+          <div class="section-head">
+            <div class="eyebrow">FAQ</div>
+            <h2>Android questions, answered</h2>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>Is the APK safe? Why does Android complain?</summary>
+              <p>
+                The source is public, MIT licensed, and reproducible from the repository. Android warns
+                because the app is not distributed through Google Play and the signing certificate is
+                not one Play Protect has seen before. That is the same warning many legitimate
+                open-source Android apps get when installed from GitHub. Only install it from the
+                official links here or in the repository, and compare the SHA-256 checksum first.
+              </p>
+            </details>
+            <details>
+              <summary>Why is the APK larger than a normal app?</summary>
+              <p>
+                It carries a complete Node.js runtime plus the BeforeTube server and web interface, so
+                it doesn’t depend on any hosted service. That makes the download larger, but it also
+                means there is no server bill, no account on someone else’s machine, and no third
+                party that can shut it down.
+              </p>
+            </details>
+            <details>
+              <summary>Which Android versions and phones are supported?</summary>
+              <p>
+                Android 7.0 (API 24) and newer on 64-bit ARM phones (<code>arm64-v8a</code>). That
+                covers most Android phones sold since around 2016. The PWA works on older Android
+                versions too as long as Chrome supports modern JavaScript and installable web apps.
+              </p>
+            </details>
+            <details>
+              <summary>Will it keep working if YouTube changes something?</summary>
+              <p>
+                BeforeTube reads YouTube’s public web endpoints, so YouTube-side changes can break
+                search or metadata fetching until the project ships a fix. The PWA picks up web fixes
+                on the next load; the APK bundles its own server, so it needs a newer release to get
+                fixes. The cutoff check itself always fails closed: anything unverifiable is blocked.
+              </p>
+            </details>
+            <details>
+              <summary>Can I build and publish it to Google Play or F-Droid myself?</summary>
+              <p>
+                Yes. The repository contains the Android project in <code>android/</code>, build
+                instructions, and notes on signing keys and store policies. Publishing under your own
+                developer account is allowed by the MIT license as long as you keep the copyright and
+                license notice and follow the stores’ rules.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="site-foot__inner">
+          <div>
+            <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+              <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+                <rect width="42" height="32" rx="9" fill="#ff3b50" />
+                <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+                <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+                <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span>Before<span>Tube</span></span>
+            </a>
+            <p>
+              An independent, open-source archive viewer for YouTube before November 30, 2022. Not
+              affiliated with or endorsed by YouTube or Google.
+            </p>
+          </div>
+          <div>
+            <h3>BeforeTube</h3>
+            <ul>
+              <li><a href="index.html#run">Run it</a></li>
+              <li><a href="about.html">How it works</a></li>
+              <li><a href="android.html">Android app</a></li>
+              <li><a href="privacy.html">Privacy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Project</h3>
+            <ul>
+              <li><a href="https://github.com/S-hadowHeart/beforetube">Source code</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/releases/latest">Releases</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/issues">Issues</a></li>
+              <li><a href="about.html">In-app about page</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-foot__legal">
+          <span>© 2026 BeforeTube contributors · MIT License</span>
+          <span>YouTube is a trademark of Google LLC.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

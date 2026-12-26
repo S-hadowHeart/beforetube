@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About BeforeTube — a YouTube archive frozen before Nov 30, 2022</title>
+    <meta
+      name="description"
+      content="BeforeTube is an open-source, YouTube-style archive with one hard rule: every video shown or played is verified as published before November 30, 2022. Self-host it, install it as a PWA, or use the self-contained Android app."
+    />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://s-hadowheart.github.io/beforetube/about.html" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/site.css" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="BeforeTube" />
+    <meta property="og:title" content="About BeforeTube — YouTube, frozen before Nov 30, 2022" />
+    <meta
+      property="og:description"
+      content="One hard rule: every video is date-verified before November 30, 2022. Open source, zero dependencies, installable PWA, and a self-contained Android app."
+    />
+    <meta property="og:url" content="https://s-hadowheart.github.io/beforetube/about.html" />
+    <meta property="og:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="About BeforeTube — YouTube, frozen before Nov 30, 2022" />
+    <meta name="twitter:image" content="https://s-hadowheart.github.io/beforetube/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "AboutPage",
+            "name": "About BeforeTube",
+            "url": "https://s-hadowheart.github.io/beforetube/about.html",
+            "description": "BeforeTube is an open-source, YouTube-style archive that only shows videos published strictly before November 30, 2022.",
+            "isPartOf": { "@type": "WebSite", "name": "BeforeTube", "url": "https://s-hadowheart.github.io/beforetube/" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "BeforeTube", "item": "https://s-hadowheart.github.io/beforetube/" },
+              { "@type": "ListItem", "position": 2, "name": "About", "item": "https://s-hadowheart.github.io/beforetube/about.html" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is BeforeTube?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BeforeTube is a free, open-source, YouTube-style viewer that only shows videos verified as published before November 30, 2022. Search, home feeds, related videos, channel pages, playlists, and direct links all enforce the same cutoff."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does BeforeTube decide what is allowed?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The server reads each video's real publish date from YouTube metadata and compares it with the fixed cutoff of November 30, 2022. November 29 and earlier pass; November 30 and later fail. Undated, unavailable, or live videos are blocked (fail closed)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does BeforeTube download or host videos?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. BeforeTube does not host, download, or re-upload videos. Playback uses YouTube's official IFrame embed, and BeforeTube only displays videos that pass its publish-date check."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I self-host BeforeTube?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. BeforeTube is a single zero-dependency Node.js app (Node 22.13 or newer, using the built-in node:sqlite module). Run npm start for local use, or deploy the included Dockerfile to any container host with a persistent volume for data/."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the Android app need a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The Android app bundles its own Node.js runtime and the BeforeTube server inside the APK, so it runs completely on the phone. Accounts and your library stay in the app's private storage on that device."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-head">
+      <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+        <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+          <rect width="42" height="32" rx="9" fill="#ff3b50" />
+          <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+          <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+          <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>Before<span>Tube</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="about.html" class="is-active" aria-current="page">About</a>
+        <a href="android.html">Android app</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/S-hadowHeart/beforetube">Source code</a>
+        <a class="nav-cta" href="index.html#run">Run it</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="pages-note"><strong>Static overview on GitHub Pages.</strong> The live app needs a Node.js server — <a href="index.html#run">run or deploy it yourself</a>. The <a href="android.html">Android APK</a> runs without hosting.</div>
+      <div class="wrap">
+        <section class="hero">
+          <div>
+            <div class="eyebrow eyebrow--dot">OPEN-SOURCE YOUTUBE ARCHIVE</div>
+            <h1>YouTube, frozen just before <em>November 30, 2022.</em></h1>
+            <p class="hero-lead">
+              BeforeTube is a YouTube-style viewer with one hard rule:
+              <strong>nothing published on or after November 30, 2022 is shown or played.</strong>
+              Not in the home feed, not in search, not in suggestions, not on channel pages, not in
+              playlists, and not even through a direct link.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--primary btn--big" href="index.html#run">Explore the archive</a>
+              <a class="btn btn--ghost btn--big" href="android.html">Get the Android app</a>
+              <a class="btn btn--ghost btn--big" href="https://github.com/S-hadowHeart/beforetube">View source</a>
+            </div>
+            <div class="hero-note">
+              <span><b>MIT licensed</b></span>
+              <span><b>Zero npm dependencies</b></span>
+              <span><b>Runs on Node 22.13+</b></span>
+              <span><b>Web · PWA · Android</b></span>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <img
+              class="shot"
+              src="media/screenshot-home.png"
+              width="800"
+              height="610"
+              alt="BeforeTube home page showing a curated feed of videos published before November 30, 2022"
+            />
+            <figcaption class="shot-caption">The BeforeTube home feed — every card is date-verified.</figcaption>
+          </figure>
+        </section>
+      </div>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">WHAT IT IS</div>
+            <h2>A time capsule for YouTube, built like YouTube.</h2>
+            <p>
+              BeforeTube looks and feels like a familiar video site, but a hard publish-date cutoff sits
+              in front of everything. It is a full client — not a static list — so search and channel
+              pages work live while the cutoff stays enforced on the server.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <span class="card__glyph" aria-hidden="true">⌕</span>
+              <h3>Live search, date-checked</h3>
+              <p>
+                Type any query and BeforeTube asks YouTube live, then checks each candidate’s real
+                publish date before it can appear. Sort by relevance, views, or rating, and keep
+                loading more results.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--green" aria-hidden="true">✓</span>
+              <h3>Every surface enforces the cutoff</h3>
+              <p>
+                Home, categories, search, related videos, channel walks, playlists, likes, history,
+                and saved videos all pass through the same verification. Direct links to newer videos
+                get a blocked page instead of a player.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--blue" aria-hidden="true">▶</span>
+              <h3>A proper archive player</h3>
+              <p>
+                A persistent player survives navigation and shrinks into the corner miniplayer with
+                <kbd>I</kbd>. Custom controls cover seek, volume, captions, speed, theater mode,
+                fullscreen, and keyboard shortcuts.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--amber" aria-hidden="true">☰</span>
+              <h3>Channels, walked from the oldest upload</h3>
+              <p>
+                Open a channel and BeforeTube follows its uploads oldest-first, verifying every video
+                in order and stopping at the first verified upload on or after the cutoff or a live
+                broadcast.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph" aria-hidden="true">♡</span>
+              <h3>Playlists, likes, history, subscriptions</h3>
+              <p>
+                Create and reorder custom playlists, keep a Watch later list, like videos, follow
+                channels, and resume watching from where you stopped. Everything is re-verified before
+                it is shown.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--green" aria-hidden="true">⌂</span>
+              <h3>Local accounts, no Google login</h3>
+              <p>
+                Usernames and passwords live on your own machine or device — hashed with scrypt, never
+                sent anywhere. Guest saves in a browser merge into your local account when you sign in.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="cutoff">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">THE RULE, IN DETAIL</div>
+            <h2>How the November 30, 2022 cutoff works</h2>
+            <p>
+              The rule is deliberately simple, and it is not a ranking preference. A video either has
+              a verified publish date before the cutoff or it is not part of BeforeTube.
+            </p>
+          </div>
+          <div class="prose">
+            <p>
+              BeforeTube reads each video’s real publish date from YouTube metadata (falling back to
+              the upload date), reduces it to a calendar date, and compares that string against the
+              fixed cutoff <code>2022-11-30</code>. The check is strict: anything on or after that
+              date fails. If a date is missing, the video is unavailable, or it is a live broadcast,
+              it is blocked too. <strong>There is no “probably old enough” fallback.</strong>
+            </p>
+          </div>
+          <div class="compare" aria-label="Cutoff examples">
+            <span class="compare__item compare__item--in">✓ <span><strong>Nov 29, 2022</strong> or earlier — included</span></span>
+            <span class="compare__item compare__item--out">✕ <span><strong>Nov 30, 2022</strong> or later — blocked</span></span>
+          </div>
+          <ul class="check-list">
+            <li><strong>/api/home</strong> feeds are rebuilt from verified metadata and re-filtered on request.</li>
+            <li><strong>/api/search</strong> date-checks candidates before returning them.</li>
+            <li><strong>/api/video/:id</strong> returns HTTP 403 for after-cutoff videos and never returns an embed.</li>
+            <li><strong>/api/related</strong> only returns pre-cutoff picks.</li>
+            <li><strong>/api/videos?ids=…</strong> re-verifies every saved library item before display.</li>
+            <li><strong>/api/channel/:id</strong> walks oldest-first and stops at the first post-cutoff or live upload.</li>
+          </ul>
+          <ol class="steps" style="margin-top: 22px">
+            <li>
+              <strong>Fetch live from YouTube</strong>
+              <p>
+                Search results come from YouTube’s public web endpoints — no API key, no fixed
+                catalogue — and cheap relative-age hints are dropped early.
+              </p>
+            </li>
+            <li>
+              <strong>Verify the real publish date</strong>
+              <p>
+                Remaining candidates have their full metadata fetched and cached so repeat views and
+                library checks are fast.
+              </p>
+            </li>
+            <li>
+              <strong>Keep only pre-cutoff videos</strong>
+              <p>
+                The same cutoff runs on every request path, including direct watch URLs. Anything
+                that fails is hidden and marked blocked.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">INSTALL &amp; RUN</div>
+            <h2>Three ways to use BeforeTube</h2>
+            <p>
+              Use it in a browser, install it as an app from the web, or run the self-contained
+              Android app that needs no server at all.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <span class="card__glyph" aria-hidden="true">▢</span>
+              <h3>1 · In the browser</h3>
+              <p>
+                Open a BeforeTube site and start watching. Nothing to install. Playback uses YouTube’s
+                official embed, so an internet connection is required for videos.
+              </p>
+              <div class="btn-row">
+                <a class="btn btn--primary btn--small" href="index.html#run">Run it</a>
+                <button class="btn btn--ghost btn--small" type="button" data-pwa-install data-label-ready="Install web app" hidden>
+                  Install web app
+                </button>
+              </div>
+              <p data-pwa-waiting><small>On Chrome or Edge, the install button appears here once the browser offers installation (HTTPS required). Or use the browser menu.</small></p>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--blue" aria-hidden="true">↓</span>
+              <h3>2 · Install as a web app (PWA)</h3>
+              <p>
+                On Chrome or Edge (desktop and Android), choose <strong>Install app</strong> from the
+                address bar or browser menu. On iPhone and iPad, use Safari’s <strong>Share → Add to
+                Home Screen</strong>. It opens full-screen with its own icon.
+              </p>
+              <div class="btn-row"><a class="btn btn--ghost btn--small" href="about.html#install-steps">Install steps</a></div>
+            </article>
+            <article class="card">
+              <span class="card__glyph card__glyph--green" aria-hidden="true">▣</span>
+              <h3>3 · Android app (self-contained)</h3>
+              <p>
+                The APK bundles its own server and Node.js runtime. Install it once and it works on
+                Wi-Fi or mobile data without hosting anything. Your library stays in the app’s
+                private storage.
+              </p>
+              <div class="btn-row"><a class="btn btn--primary btn--small" href="android.html">Get the Android app</a></div>
+            </article>
+          </div>
+
+          <div id="install-steps" class="grid grid--two" style="margin-top: 14px">
+            <article class="card">
+              <h3>Install the PWA</h3>
+              <p>
+                <strong>Chrome / Edge on desktop:</strong> click the install icon at the right end of the
+                address bar, or open the menu and choose <em>Install page as app</em> (Chrome) or
+                <em>Apps → Install this site as an app</em> (Edge).
+              </p>
+              <p>
+                <strong>Chrome on Android:</strong> tap <strong>⋮ → Install app</strong> or <strong>Add to
+                Home screen</strong>. <strong>iPhone / iPad:</strong> open in Safari, tap
+                <strong>Share → Add to Home Screen</strong>.
+              </p>
+              <p>
+                Installing requires HTTPS (or <code>localhost</code> for testing). The BeforeTube app
+                also has an install button in its sidebar and top bar when your browser offers it.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Self-host the server</h3>
+              <p>
+                BeforeTube V2 is a single Node.js server with zero npm dependencies. It needs
+                <strong>Node.js 22.13 or newer</strong> for the built-in <code>node:sqlite</code> module.
+              </p>
+              <pre><code>git clone https://github.com/S-hadowHeart/beforetube.git
+cd beforetube
+npm test
+npm start   # http://127.0.0.1:3001</code></pre>
+              <p>
+                For a public site, use the included <code>Dockerfile</code> on any container host with a
+                persistent volume at <code>/app/data</code>, set <code>HOST=0.0.0.0</code>, and put HTTPS
+                in front. See <code>docs/DEPLOYMENT.md</code> in the repository for a step-by-step guide.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">A LOOK INSIDE</div>
+            <h2>Familiar layout, archive-only contents</h2>
+            <p>
+              The interface is responsive from phones to widescreen desktops, with a persistent player
+              that follows you around the app.
+            </p>
+          </div>
+          <div class="gallery">
+            <figure>
+              <img
+                class="shot"
+                src="media/screenshot-watch.png"
+                width="800"
+                height="610"
+                loading="lazy"
+                alt="BeforeTube watch page with a video playing in the persistent player, verified publish date, and related pre-cutoff videos"
+              />
+              <figcaption class="shot-caption">
+                Watch page: verified publish date, Like / Save / Share, and related videos that passed
+                the cutoff.
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                class="shot"
+                src="media/screenshot-channel.png"
+                width="800"
+                height="610"
+                loading="lazy"
+                alt="A channel page in BeforeTube listing uploads verified as published before November 30, 2022"
+              />
+              <figcaption class="shot-caption">
+                Channel pages walk uploads from the oldest toward the cutoff.
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                class="shot"
+                src="media/screenshot-library.png"
+                width="800"
+                height="610"
+                loading="lazy"
+                alt="BeforeTube library page with a saved watch later list, likes, and history"
+              />
+              <figcaption class="shot-caption">
+                Your library: Watch later, custom playlists, likes, history with resume points, and
+                subscriptions.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="open-source">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="eyebrow">OPEN SOURCE</div>
+            <h2>Free to use, read, change, and share</h2>
+            <p>
+              BeforeTube is released under the <strong>MIT License</strong>. The whole stack is small
+              enough to read in an afternoon: vanilla ES modules in the browser, a Node.js server with
+              no framework, SQLite from Node’s standard library, and a native Android shell that
+              embeds the same server.
+            </p>
+          </div>
+          <div class="grid grid--two">
+            <article class="card">
+              <h3>What’s in the repository</h3>
+              <p>
+                The server and date-verification logic (<code>server.js</code>, <code>src/</code>), the
+                responsive web client (<code>public/</code>), the offline test suite
+                (<code>tests/</code>, <code>npm test</code>, no network access), the Android shell
+                (<code>android/</code>) and its Gradle-free build script, brand assets, and deployment
+                configs.
+              </p>
+              <p>
+                No build step is required for the web app, and there are no npm dependencies to audit.
+                The Android APK is assembled from the same web app and server sources, so fixes ship
+                everywhere at once.
+              </p>
+              <div class="btn-row">
+                <a class="btn btn--ghost btn--small" href="https://github.com/S-hadowHeart/beforetube">Source code</a>
+                <a class="btn btn--ghost btn--small" href="https://github.com/S-hadowHeart/beforetube/releases/latest">Releases</a>
+              </div>
+            </article>
+            <article class="card">
+              <h3>Contribute and report issues</h3>
+              <p>
+                Bug reports, verified parser fixes, accessibility improvements, translations, and docs
+                are welcome. Read <code>CONTRIBUTING.md</code> and <code>CODE_OF_CONDUCT.md</code> in the
+                repository first, then open an issue or a pull request.
+              </p>
+              <p>
+                Found a way to make a post-cutoff video appear? That is a security bug — please report
+                it privately as described in <code>SECURITY.md</code>.
+              </p>
+              <div class="btn-row">
+                <a class="btn btn--ghost btn--small" href="https://github.com/S-hadowHeart/beforetube/issues">Issues</a>
+                <a class="btn btn--ghost btn--small" href="privacy.html">Privacy policy</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap wrap--narrow">
+          <div class="section-head">
+            <div class="eyebrow">FAQ</div>
+            <h2>Questions people ask</h2>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>What is BeforeTube?</summary>
+              <p>
+                BeforeTube is a free, open-source, YouTube-style viewer that only shows videos verified
+                as published before November 30, 2022. Search, home feeds, related videos, channel
+                pages, playlists, and direct links all enforce the same cutoff.
+              </p>
+            </details>
+            <details>
+              <summary>How does BeforeTube decide what is allowed?</summary>
+              <p>
+                The server reads each video’s real publish date from YouTube metadata and compares it
+                with the fixed cutoff of November 30, 2022. November 29 and earlier pass; November 30
+                and later fail. Undated, unavailable, or live videos are blocked (fail closed).
+              </p>
+            </details>
+            <details>
+              <summary>Does BeforeTube download or host videos?</summary>
+              <p>
+                No. BeforeTube does not host, download, or re-upload videos. Playback uses YouTube’s
+                official IFrame embed, and BeforeTube only displays videos that pass its publish-date
+                check. Titles, view counts, descriptions, and channel art come from YouTube as they
+                exist today.
+              </p>
+            </details>
+            <details>
+              <summary>Can I self-host BeforeTube?</summary>
+              <p>
+                Yes. BeforeTube is a single zero-dependency Node.js app (Node 22.13 or newer, using the
+                built-in <code>node:sqlite</code> module). Run <code>npm start</code> for local use, or
+                deploy the included <code>Dockerfile</code> to any container host with a persistent
+                volume for <code>data/</code>.
+              </p>
+            </details>
+            <details>
+              <summary>Does the Android app need a server?</summary>
+              <p>
+                No. The Android app bundles its own Node.js runtime and the BeforeTube server inside
+                the APK, so it runs completely on the phone. Accounts and your library stay in the
+                app’s private storage on that device.
+              </p>
+            </details>
+            <details>
+              <summary>Will my library sync between devices?</summary>
+              <p>
+                Not by default. Local accounts live on the machine running the server, and the Android
+                app keeps its library on that phone. Guest saves in a browser merge into the account
+                you sign in to in that same browser.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="site-foot__inner">
+          <div>
+            <a class="site-brand" href="index.html" aria-label="BeforeTube home">
+              <svg width="34" height="27" viewBox="0 0 42 32" aria-hidden="true">
+                <rect width="42" height="32" rx="9" fill="#ff3b50" />
+                <path d="M16.5 9.2v13.6L29 16 16.5 9.2Z" fill="#fff" />
+                <circle cx="35.5" cy="24.5" r="6" fill="#0b0b0d" stroke="#ff3b50" stroke-width="2.2" />
+                <path d="M35.5 21.3v3.4l2.2 1.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span>Before<span>Tube</span></span>
+            </a>
+            <p>
+              An independent, open-source archive viewer for YouTube before November 30, 2022. Not
+              affiliated with or endorsed by YouTube or Google.
+            </p>
+          </div>
+          <div>
+            <h3>BeforeTube</h3>
+            <ul>
+              <li><a href="index.html#run">Run it</a></li>
+              <li><a href="about.html">How it works</a></li>
+              <li><a href="android.html">Android app</a></li>
+              <li><a href="privacy.html">Privacy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Project</h3>
+            <ul>
+              <li><a href="https://github.com/S-hadowHeart/beforetube">Source code</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/releases/latest">Releases</a></li>
+              <li><a href="https://github.com/S-hadowHeart/beforetube/issues">Issues</a></li>
+              <li><a href="about.html">In-app about page</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-foot__legal">
+          <span>© 2026 BeforeTube contributors · MIT License</span>
+          <span>YouTube is a trademark of Google LLC.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
