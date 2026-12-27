@@ -80,6 +80,19 @@ export function siteOrigin(req) {
   return `${proto}://${host}`;
 }
 
+// YouTube's embedded player rejects pages whose origin is a bare loopback IP
+// (http://127.0.0.1:3001), so send browser navigations to localhost instead.
+// localhost resolves to the same loopback server and is accepted as an embed
+// origin. API, asset, and download requests are left untouched.
+export function loopbackNavigationRedirect(req, url) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/download/')) return null;
+  if (!String(req.headers.accept || '').includes('text/html')) return null;
+  const match = /^(?:127\.0\.0\.1|\[::1\])(:\d+)?$/i.exec(String(req.headers.host || '').trim());
+  if (!match) return null;
+  return `http://localhost${match[1] || ''}${url.pathname}${url.search}`;
+}
+
 export function siteLinks() {
   const repo = validHttpUrl(process.env.REPO_URL || '') || DEFAULT_REPO_URL;
   return {
@@ -160,7 +173,7 @@ export function llmsTxt(origin, links = siteLinks()) {
     '## Running it yourself',
     '',
     '- Requirements: Node.js 22.13 or newer (built-in node:sqlite), no npm dependencies.',
-    '- Local: `npm start` serves http://127.0.0.1:3001.',
+    '- Local: `npm start` serves http://localhost:3001 (browser navigation from 127.0.0.1 is redirected to localhost so YouTube embeds work).',
     '- Tests: `npm test` runs the offline suite.',
     '- Hosting: the repository includes a Dockerfile and docs/DEPLOYMENT.md for HTTPS deployments.',
     '- Android: the APK bundles its own Node.js runtime and server, so it needs no hosting.',

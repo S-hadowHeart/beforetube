@@ -98,6 +98,38 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+// YouTube IFrame API error codes:
+// https://developers.google.com/youtube/iframe_api_reference#onError
+export function playbackErrorMessage(code) {
+  const known = Number.isFinite(code) && code > 0 ? code : null;
+  const label = known ? ` (YouTube error ${known})` : '';
+  if (known === 101 || known === 150) {
+    return `The video owner has disabled playback on other websites. Open it on YouTube instead${label}.`;
+  }
+  if (known === 100) {
+    return `This video is private, removed, or otherwise unavailable on YouTube${label}.`;
+  }
+  if (known === 153) {
+    let hint = '';
+    try {
+      const host = window.location.hostname;
+      if (host === '127.0.0.1' || host === '::1' || host === '[::1]') {
+        const port = window.location.port ? `:${window.location.port}` : '';
+        hint = ` Open BeforeTube at http://localhost${port} instead of ${host}.`;
+      }
+    } catch {
+      // Ignore an unreadable location.
+    }
+    return `YouTube blocked this embed because the page did not send a valid Referer${label}.${hint}`;
+  }
+  if (known === 2) return `YouTube rejected the player request${label}.`;
+  if (known === 5) return `The YouTube player could not play this video in HTML5${label}.`;
+  if (known) {
+    return `YouTube could not play this video in an embed${label}. It may have embedding disabled or be unavailable.`;
+  }
+  return 'This video can’t be played in an embed. It may have embedding disabled or be unavailable.';
+}
+
 export function createPersistentPlayer(ctx) {
   const root = document.createElement('div');
   root.id = 'persistent-player';
@@ -424,7 +456,7 @@ export function createPersistentPlayer(ctx) {
     }
   }
 
-  function showPlaybackError(message, video) {
+  function showPlaybackError(message, video, code = null) {
     state.error = message || 'This video could not be played.';
     state.playing = false;
     state.buffering = false;
@@ -433,6 +465,7 @@ export function createPersistentPlayer(ctx) {
     bufferEl.hidden = true;
     const id = video?.id || state.current?.id || '';
     errorEl.hidden = false;
+    errorEl.dataset.code = Number.isFinite(code) && code > 0 ? String(code) : '';
     errorEl.innerHTML = `
       <div class="pp__error-box">
         ${icon('alert', 26)}
@@ -447,6 +480,7 @@ export function createPersistentPlayer(ctx) {
   function clearError() {
     state.error = null;
     errorEl.hidden = true;
+    errorEl.dataset.code = '';
     errorEl.innerHTML = '';
   }
 
@@ -733,12 +767,10 @@ export function createPersistentPlayer(ctx) {
             if (!state.yt) state.yt = event.target;
             handleStateChange(event.data);
           },
-          onError: () => {
+          onError: (event) => {
             if (gen !== state.playerGen) return;
-            showPlaybackError(
-              'This video can’t be played in an embed. It may have embedding disabled or be unavailable.',
-              state.current,
-            );
+            const code = Number(event?.data);
+            showPlaybackError(playbackErrorMessage(code), state.current, code);
           },
         },
       });

@@ -35,6 +35,7 @@ import {
   robotsTxt,
   sitemapXml,
   llmsTxt,
+  loopbackNavigationRedirect,
 } from './src/site.js';
 
 const PORT = Number(process.env.PORT || 3001);
@@ -872,6 +873,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) {
       return await handleApi(req, res, url);
     }
+    const redirect = loopbackNavigationRedirect(req, url);
+    if (redirect) {
+      res.writeHead(302, { Location: redirect, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     return await serveStatic(req, res, url.pathname);
   } catch (err) {
     if (err instanceof StoreError) {
@@ -912,10 +918,12 @@ server.on('error', (err) => {
 });
 
 await initHome();
+const displayHost =
+  HOST === '0.0.0.0' || HOST === '::' || HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST;
 server.listen(PORT, HOST, () => {
   console.log('');
   console.log('  BeforeTube V2 — YouTube, before November 30, 2022');
-  console.log(`  Local:   http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`  Local:   http://${displayHost}:${PORT}`);
   console.log('  Cutoff:  everything published on or after 2022-11-30 is blocked');
   console.log(`  Accounts + library: local SQLite (${path.join(DATA_DIR, 'beforetube.db')})`);
   console.log('  Stop:    Ctrl+C');

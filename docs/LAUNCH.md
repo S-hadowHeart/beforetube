@@ -26,66 +26,75 @@ repo, picking the domain, pushing, posting, and submitting to directories.
 - [Measuring without tracking users](#measuring-without-tracking-users)
 - [What the repository already does vs. what only you can do](#what-the-repository-already-does-vs-what-only-you-can-do)
 
+> **Published status (2.0.1):** The repository is live at
+> <https://github.com/S-hadowHeart/beforetube> (`main` + `gh-pages`), release
+> [`v2.0.1`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1)
+> carries the signed arm64 APK and checksum (the embed-playback fix that
+> supersedes `v2.0.0`), and the static overview is at
+> <https://s-hadowheart.github.io/beforetube/>. Repository creation, repo
+> configuration, Pages, and the first release are **done**. The sections below
+> remain as the reference for forks and future releases; what is still left for
+> the maintainer is listed under
+> [What the repository already does vs. what only you can do](#what-the-repository-already-does-vs-what-only-you-can-do).
+
 ## Before you post: repo setup
 
-1. **[you] Create the GitHub repository** (public) named `beforetube` under
+1. **[done] Create the GitHub repository** (public) named `beforetube` under
    your account or organisation. Do **not** let GitHub add a README, license,
-   or `.gitignore` — this repo has them.
-2. **Bake your slug into the docs and links:**
+   or `.gitignore` — this repo has them. The public repo is
+   <https://github.com/S-hadowHeart/beforetube>.
+2. **[done] Bake your slug into the docs and links:**
 
    ```bash
-   node scripts/configure-repo.mjs <owner>/beforetube
+   node scripts/configure-repo.mjs S-hadowHeart/beforetube
    ```
 
-   This replaces every `S-hadowHeart/beforetube` placeholder in the README, license
-   pages, issue templates, `package.json`, and docs. Run
+   For a fork or renamed repo, run it again with `<owner>/<repo>`. It replaces
+   every `OWNER/` placeholder in the README, license pages, issue templates,
+   `package.json`, and docs. Run
    `grep -rn "OWNER/" --exclude-dir=.git --exclude-dir=.cache --exclude-dir=dist --exclude-dir=android/build .`
    afterwards; only `scripts/configure-repo.mjs` itself should mention the
-   placeholder.
-3. **Initial commit and push** (the working tree is already `git init`-ready;
-   `data/beforetube.db*`, `data/cache.json*`, `dist/`, `.cache/`,
-   `android/build/`, and `android/keystore/` are gitignored — never commit
-   them):
-
-   ```bash
-   git add -A
-   git status --short          # check no secrets, DB, or build output staged
-   git commit -m "BeforeTube 2.0.0 — open-source archive and self-contained Android app"
-   git branch -M main
-   git remote add origin git@github.com:<owner>/beforetube.git
-   git push -u origin main
-   ```
-
-   `git ls-files android/keystore dist .cache data` shows only `data/.gitkeep`
-   (no keystore, build output, cache, APK, database, or generated
-   `data/home.json`). Those are all gitignored.
-4. **[you] Repository settings (About panel, right side of the repo page):**
-   - **Description:** `Open-source YouTube-style archive that only shows videos published before Nov 30, 2022. Self-hostable Node.js PWA + self-contained Android APK, zero npm dependencies.`
-   - **Website:** your deployed HTTPS URL (see [DEPLOYMENT.md](DEPLOYMENT.md)).
-   - **Topics:** `youtube`, `archive`, `open-source`, `self-hosted`, `pwa`,
-     `android`, `nodejs`, `privacy`, `sqlite`, `webapp`,
-     `digital-preservation`, `time-capsule`. Keep tags accurate; unrelated
-     trending tags get reports and hurt discovery.
-   - **Social preview:** upload `public/og-image.png` (or
-     `fastlane/metadata/android/en-US/images/featureGraphic.png`). GitHub
-     generates previews for README links only after upload; this one is
-     1200×630 and carries the one-rule message.
-5. **Features:** enable **Issues** and **Discussions** (optional; if you leave
-   Discussions off, direct questions to Issues). Leave **Sponsorship** optional.
-   Enable **Private vulnerability reporting** under Settings → Security so
+   placeholder. Rebuild the APK after re-running it.
+3. **[done] Initial commit and push** — `main` is pushed to
+   `https://github.com/S-hadowHeart/beforetube`. Working tree state is already
+   `git init`-ready; `data/beforetube.db*`, `data/cache.json*`, `dist/`,
+   `.cache/`, `android/build/`, and `android/keystore/` are gitignored — never
+   commit them. Two publishing notes:
+   - `git ls-files android/keystore dist .cache data` shows only
+     `data/.gitkeep` (no keystore, build output, cache, APK, database, or
+     generated `data/home.json`).
+   - The publishing token did not have GitHub's `workflow` scope, so GitHub
+     rejected pushes containing `.github/workflows/*`. The CI workflow content
+     is kept at [`docs/ci-workflow.yml`](ci-workflow.yml); see item 6 for how to
+     enable it.
+4. **[done] Repository settings** — description, topics, and website
+   (`https://s-hadowheart.github.io/beforetube/`) are set, and the static
+   overview is published to `gh-pages`. Still worth doing in the web UI:
+   **Social preview** (Settings → Social preview → upload `public/og-image.png`,
+   1200×630 — GitHub only generates previews for README links after upload),
+   and optionally **Discussions**.
+5. **Features:** **Issues** is enabled. Optionally enable **Discussions** and
+   **Private vulnerability reporting** (Settings → Security) so
    [SECURITY.md](../SECURITY.md) has a private channel.
-6. **CI:** `.github/workflows/ci.yml` runs `npm test` and syntax checks on Node
-   22 and 24 on pushes/PRs. Confirm the first run is green. It does not build
-   the APK (the SDK/NDK setup is heavy); build releases locally or in a
-   separate workflow with the keystore stored as secrets.
-7. **Do a read-through of the repo while signed out** (incognito window):
-   README images load, the license shows MIT in the About panel, issue forms
-   render, and no `OWNER/` placeholder remains in public pages.
-8. **Deploy an instance first** ([DEPLOYMENT.md](DEPLOYMENT.md)) and set
-   `PUBLIC_URL` to the final HTTPS origin. Installing the PWA is the
-   zero-warning path for most people, so the site should be live before launch
-   posts. A bare `http://<ip>:3001` instance is fine for self-hosters but cannot
-   be installed as a PWA.
+6. **CI:** [`docs/ci-workflow.yml`](ci-workflow.yml) runs `npm test` and syntax
+   checks on Node 22 and 24 for pushes/PRs. It is not in `.github/workflows/`
+   yet because the publishing token lacked `workflow` scope. To enable it, add
+   the file via GitHub's web UI (Add file → Create new file →
+   `.github/workflows/ci.yml`, paste the contents), or run
+   `gh auth refresh -h github.com -s workflow`, then
+   `mkdir -p .github/workflows && git mv docs/ci-workflow.yml .github/workflows/ci.yml && git commit -m "Add CI workflow" && git push`.
+   Confirm the first run is green. It does not build the APK (the SDK/NDK setup
+   is heavy); build releases locally or in a separate workflow with the
+   keystore stored as secrets.
+7. **[done] Read-through while signed out** — README images, MIT license in the
+   About panel, and the Pages overview were checked logged out. Repeat after
+   changing the repo or Pages site.
+8. **Deploy an instance** ([DEPLOYMENT.md](DEPLOYMENT.md)) and set `PUBLIC_URL`
+   to the final HTTPS origin. Installing the PWA is the zero-warning path for
+   most people, so the live app should be up before launch posts. A bare
+   `http://<ip>:3001` instance is fine for self-hosters but cannot be installed
+   as a PWA. The GitHub Pages site is a **static overview only** (it cannot run
+   the Node server).
 
 ## Cut the first release
 
@@ -98,21 +107,27 @@ JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk npm run android:build
 cat dist/beforetube-android.apk.sha256
 ```
 
-- [ ] The checksum in `dist/beforetube-android.apk.sha256` matches the
-      checksum route on your deployed site, and you have updated the checksum
-      printed in [ANDROID.md](ANDROID.md), [android/README.md](../android/README.md)
-      if it changed after a rebuild.
-- [ ] Tag `v2.0.0` and create the GitHub Release
-      (`gh release create v2.0.0 dist/beforetube-android.apk dist/beforetube-android.apk.sha256 --title "BeforeTube 2.0.0" --notes-file release-notes.md`,
-      or the web UI). Use the release notes template in
-      [ANDROID.md](ANDROID.md#github-release-notes-template).
-- [ ] The Release page shows the APK as a downloadable asset and marks it as
-      the **Latest release**. `/download/beforetube-android.apk` redirects to
-      `${REPO_URL}/releases/latest` when your server has no `dist/`.
-- [ ] `npm test` is green on the tagged commit.
-- [ ] Verifying the downloaded APK on a second machine gives the same
-      SHA-256, and `apksigner verify --print-certs` shows the certificate
-      fingerprint you expect.
+- [x] The checksum in `dist/beforetube-android.apk.sha256` matches the
+      checksum route on the site and the docs:
+      `b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad`
+      (v2.0.1 release APK, 26,276,936 bytes; cert SHA-256
+      `b0eaff5c…dd14e`).
+- [x] Tag `v2.0.1` and create the GitHub Release — published at
+      <https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1> with
+      notes and the APK + `.sha256` assets (GitHub marks it **Latest**).
+      `v2.0.0` remains available for history but is superseded: its WebView
+      used `127.0.0.1` as the page origin, which can trigger YouTube embed
+      error 153.
+- [x] The Release page shows the APK as a downloadable asset; both assets
+      download from `/releases/latest/download/…`. A self-hosted server without
+      `dist/` redirects `/download/beforetube-android.apk` to
+      `${REPO_URL}/releases/latest`.
+- [x] `npm test` is green on the tagged commit (36/36 locally; CI workflow in
+      `docs/ci-workflow.yml` is still to be enabled, see item 6 above).
+- [ ] Verifying the downloaded APK on a second machine gives the same SHA-256
+      (verified from the public release URL here against local `dist/`), and
+      `apksigner verify --print-certs` shows the certificate fingerprint you
+      expect.
 
 If you rebuild the APK after this, bump `versionCode`/`versionName`, tag a new
 version, and attach the new checksum — don't silently replace an asset under
@@ -352,7 +367,7 @@ does not mirror content.
 | Day −3 | Deploy HTTPS instance, set `PUBLIC_URL`, verify `/robots.txt`, `/sitemap.xml`, `/llms.txt` | you |
 | Day −3 | Run `node scripts/configure-repo.mjs <owner>/beforetube`, rebuild APK, commit, push | you |
 | Day −2 | Submit sitemaps to Google/Bing; check repo in incognito | you |
-| Day −1 | Tag `v2.0.0`, attach APK + `.sha256`, set social preview and topics | you |
+| Day −1 | Tag `v2.0.1`, attach APK + `.sha256`, set social preview and topics | you |
 | Day 0 morning | Post to the smallest fitting community first; fix any issues it finds | you |
 | Day 0 afternoon | Show HN (only when you can monitor comments for several hours) | you |
 | Day +2 | Reddit posts (one subreddit at a time) | you |
@@ -380,8 +395,18 @@ If you want numbers:
 **Done by the project (ready to go):**
 
 - MIT license, README with badges/screenshots/architecture, CONTRIBUTING,
-  CODE_OF_CONDUCT, SECURITY, issue forms, PR template, CI workflow
-- `scripts/configure-repo.mjs` to rewrite every `S-hadowHeart/beforetube` link
+  CODE_OF_CONDUCT, SECURITY, issue forms, PR template, and a CI workflow
+  template at `docs/ci-workflow.yml` (enable in the web UI or with a
+  workflow-scoped token)
+- `scripts/configure-repo.mjs` to rewrite repo links, and
+  `scripts/build-pages.mjs` to generate the `gh-pages` static overview
+  (landing page + About/Android/Privacy) — live at
+  <https://s-hadowheart.github.io/beforetube/>
+- Public repository <https://github.com/S-hadowHeart/beforetube> with
+  description, topics, homepage, MIT license, and release
+  [`v2.0.1`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1)
+  (signed arm64 APK + checksum, verified against local `dist/`; `v2.0.0`
+  remains as the initial release)
 - `/about`, `/android`, `/privacy` pages with canonical/OG/JSON-LD metadata
 - `robots.txt`, `sitemap.xml`, `llms.txt`, PWA manifest and service worker
 - Self-host assets: Dockerfile, `.dockerignore`, `render.yaml`, deployment
@@ -392,16 +417,21 @@ If you want numbers:
 
 **Only you can do (needs your accounts and choices):**
 
-- Choose the repo owner/name, run `configure-repo`, create the GitHub repo,
-  and push
-- Ensure a git identity is set (`git config user.name` / `user.email`) before
-  committing
-- Choose and register a domain, deploy the instance, set `PUBLIC_URL`
+- Enable GitHub Actions CI by committing `docs/ci-workflow.yml` as
+  `.github/workflows/ci.yml` via the web UI (or `gh auth refresh -h github.com
+  -s workflow` then move it), and optionally upload the social preview image
+  (`public/og-image.png`) in Settings → Social preview
+- Choose and register a domain, deploy the live Node instance, set
+  `PUBLIC_URL` and `SECURE_COOKIES=1` (the GitHub Pages site is a static
+  overview; the real app needs a Node host)
 - Back up `android/keystore/release.keystore` and `keystore.properties`
   (generated locally; gitignored). Losing them prevents updating installed
   copies.
-- Create the tagged GitHub release and upload the APK + checksum
 - Test the arm64 APK on a physical phone (the emulator run used an x86_64
-  build of the same sources)
+  build of the same sources) and re-verify the downloaded APK on a second
+  machine
 - Submit to search consoles, directories, and post on the communities above
   from your own accounts
+- For future releases: bump `versionCode`/`versionName`, rebuild the APK,
+  update checksums in the docs and `/android`, and publish a new tagged release
+  (never silently replace assets under an existing tag)

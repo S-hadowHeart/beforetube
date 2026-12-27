@@ -49,11 +49,14 @@ Requires **Node.js 22.13 or newer** (Node 24 LTS recommended; tested on Node 26)
 git clone https://github.com/S-hadowHeart/beforetube.git
 cd beforetube
 npm test        # offline test suite, no network access
-npm start       # http://127.0.0.1:3001
+npm start       # http://localhost:3001
 ```
 
 Nothing to install — there is no `node_modules`. By default the server binds
-`127.0.0.1:3001` and keeps its data in `./data/`.
+`127.0.0.1:3001` and keeps its data in `./data/`. Open the printed
+`http://localhost:3001` URL: plain browser navigations to `127.0.0.1` are
+redirected to `localhost` because YouTube's embedded player rejects the bare
+loopback IP as a page origin.
 
 ```bash
 PORT=4000 HOST=0.0.0.0 npm start   # custom port / listen on all interfaces
@@ -78,7 +81,7 @@ APK as a first-run seed.
 | **Obtainium** | Getting APK updates from GitHub releases | No | Same sideload prompt once |
 | **Google Play** | — | — | Not listed; see [Android docs](docs/ANDROID.md#publishing-checklist) |
 
-- **PWA:** open your HTTPS deployment (or `http://127.0.0.1:3001` locally) in
+- **PWA:** open your HTTPS deployment (or `http://localhost:3001` locally) in
   Chrome/Edge/Safari, then use the **Install app** button in BeforeTube's top bar
   or the browser's "Install app / Add to Home Screen" menu. The app shell and
   `/about`, `/android`, `/privacy` work offline; API calls and videos need the
@@ -289,9 +292,9 @@ playlists use their numeric ID from `GET /api/library`.
 Quick checks:
 
 ```bash
-curl -s http://127.0.0.1:3001/api/health
-curl -s 'http://127.0.0.1:3001/api/search?q=lofi%20hip%20hop' | head -c 400
-curl -s 'http://127.0.0.1:3001/api/channel/UCSJ4gkVC6NrvII8umztf0Ow' | head -c 400
+curl -s http://localhost:3001/api/health
+curl -s 'http://localhost:3001/api/search?q=lofi%20hip%20hop' | head -c 400
+curl -s 'http://localhost:3001/api/channel/UCSJ4gkVC6NrvII8umztf0Ow' | head -c 400
 ```
 
 ## SEO, PWA, and standalone pages
@@ -308,7 +311,7 @@ host/proxy headers) and `REPO_URL`.
 | `/android` | Android install landing: PWA option + APK download card, checksum link, sideload/Play Protect steps, PWA-vs-APK comparison, FAQ, JSON-LD (`SoftwareApplication`) |
 | `/privacy` | Plain-language privacy policy: no analytics/ads/tracking, what is stored locally, cookies, logs/hosting caveats, rights, contact |
 | `/manifest.webmanifest` | PWA manifest: name, colors, maskable + any icons, shortcuts, screenshots |
-| `/sw.js` | Service worker (v2.0.0): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
+| `/sw.js` | Service worker (v2.0.1): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
 | `/robots.txt` | Allows `/`, disallows `/api/` and `/download/`, points to the sitemap |
 | `/sitemap.xml` | The four public pages with `lastmod`, `changefreq`, `priority` |
 | `/llms.txt` | Markdown site guide for LLM crawlers (project summary, pages, API, install links) |
@@ -341,9 +344,12 @@ app on the phone**:
 
 - `android/app/java/.../MainActivity.java` — WebView + native loading/error
   screens. On launch it extracts the bundled web app into app-private storage,
-  starts Node, polls `http://127.0.0.1:47821/api/health`, then loads the app.
-  External links open in the system browser; fullscreen video and back
-  navigation are handled.
+  starts Node on `127.0.0.1:47821`, polls `http://127.0.0.1:47821/api/health`,
+  then loads the app from `http://localhost:47821/`. The WebView uses
+  `localhost` (which resolves to the same loopback server) because YouTube's
+  embedded player rejects the bare `127.0.0.1` IP as a page origin. External
+  links open in the system browser; fullscreen video and back navigation are
+  handled.
 - `android/app/cpp/native-lib.cpp` — JNI bridge (`startNode`) that sets
   `BEFORETUBE_DATA_DIR`, `HOST=127.0.0.1`, `PORT=47821`, `TMPDIR`, and calls
   `node::Start()`.
@@ -451,8 +457,9 @@ docs/
   DEPLOYMENT.md           Docker, Render, proxies, backups, env vars, troubleshooting
   ANDROID.md              Install, verification, building, testing, publishing the APK
   LAUNCH.md               Launch kit: channel rules, ready-to-post copy, release checklist
+  ci-workflow.yml         GitHub Actions CI definition (enable at .github/workflows/ci.yml)
 Dockerfile, .dockerignore, render.yaml
-.github/                  Issue templates, PR template (CI workflow)
+.github/                  Issue templates, PR template
 ```
 
 ## Tests
@@ -462,20 +469,22 @@ npm test
 ```
 
 The suite uses `node --test` with no dependencies and no network access
-(**33 tests**). It covers the strict date cutoff (Nov 29 passes, Nov 30 fails,
+(**36 tests**). It covers the strict date cutoff (Nov 29 passes, Nov 30 fails,
 missing/undated/live fail closed), ID validation, YouTube channel/search parser
 fixtures, account validation and scrypt hashing, session hash storage and
 revocation, playlist CRUD/reorder errors, likes/history/subscriptions,
-guest→account merge semantics, channel cursor rejection, and the SEO/crawl
-outputs (robots, sitemap, llms, template tokens, escaped XML, validated
-origins and links).
+guest→account merge semantics, channel cursor rejection, player error messages
+(including error 153 loopback hints), loopback→localhost navigation redirects,
+and the SEO/crawl outputs (robots, sitemap, llms, template tokens, escaped XML,
+validated origins and links).
 
 ## Launching & discoverability
 
 Open-sourcing the code is not enough — people have to find it. The repo ships
 what maintainers and directories expect: README with screenshots and badges,
 MIT license, contributing guide, code of conduct, security policy, issue/PR
-templates, CI, tagged releases, a landing page (`/`), an Android install page
+templates, a CI workflow template (`docs/ci-workflow.yml`), tagged releases, a
+static GitHub Pages overview, a landing page (`/`), an Android install page
 with checksum, and crawl files. See [docs/LAUNCH.md](docs/LAUNCH.md) for:
 
 - GitHub repository setup checklist (topics, description, social preview,

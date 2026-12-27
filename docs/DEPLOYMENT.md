@@ -339,7 +339,7 @@ Notes:
 7. Service worker caveat: `public/sw.js` precaches the app shell. After editing
    any shell asset, bump `VERSION` in `public/sw.js` so installed PWAs refresh
    their cache. The new pages (`/about`, `/android`, `/privacy`) are already part
-   of the `2.0.0` shell.
+   of the `2.0.1` shell.
 
 ## Upgrading
 

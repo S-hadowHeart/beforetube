@@ -1,0 +1,5 @@
+Embed playback fix.
+
+• The app now loads from http://localhost:47821 instead of the bare loopback IP, so YouTube's embedded player accepts the page origin.
+• Player errors now explain the YouTube error code and still offer an Open on YouTube fallback.
+• Same cutoff: only videos verified as published strictly before Nov 30, 2022.

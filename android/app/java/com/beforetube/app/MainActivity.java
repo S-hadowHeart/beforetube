@@ -61,9 +61,15 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
   private static final String TAG = "BeforeTube";
 
-  private static final String HOST = "127.0.0.1";
+  // libnode binds IPv4 loopback only (HOST=127.0.0.1, set in native-lib.cpp),
+  // but the WebView loads the app from http://localhost instead of the bare IP.
+  // YouTube's embedded player rejects embeds whose page origin is a raw IP
+  // address such as 127.0.0.1; "localhost" resolves to 127.0.0.1 in /etc/hosts
+  // and is accepted as an embed origin.
+  private static final String BIND_HOST = "127.0.0.1";
+  private static final String APP_HOST = "localhost";
   private static final int NODE_PORT = 47821;
-  private static final String BASE_URL = "http://" + HOST + ":" + NODE_PORT + "/";
+  private static final String BASE_URL = "http://" + APP_HOST + ":" + NODE_PORT + "/";
 
   private static final int PROBE_DELAY_MS = 250;
   private static final int STARTUP_PROBES = 110; // ~27 s for the first launch
@@ -97,7 +103,7 @@ public class MainActivity extends Activity {
   private View fullscreenView;
   private WebChromeClient.CustomViewCallback fullscreenCallback;
 
-  private String appVersion = "2.0.0";
+  private String appVersion = "2.0.1";
   private volatile boolean destroyed = false;
   private volatile boolean nodeStarted = false;
   private volatile boolean nodeExited = false;
@@ -144,7 +150,7 @@ public class MainActivity extends Activity {
     } catch (Exception ignored) {
       // Fall through to the build-time default.
     }
-    return "2.0.0";
+    return "2.0.1";
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -569,7 +575,7 @@ public class MainActivity extends Activity {
     if (uri == null) return false;
     String host = uri.getHost();
     return ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme()))
-        && (HOST.equals(host) || "localhost".equals(host))
+        && (APP_HOST.equals(host) || BIND_HOST.equals(host))
         && uri.getPort() == NODE_PORT;
   }
 

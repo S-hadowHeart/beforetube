@@ -4,8 +4,8 @@ A deliberately small native shell that runs the **exact same zero-dependency
 BeforeTube server and web app** on an Android phone, with no hosting required.
 
 ```
-WebView  ──HTTP──▶  127.0.0.1:47821  ──▶  Node.js 24 (libnode.so, nodejs-mobile)
-                                          └─ server.js + src/ + public/  (extracted to filesDir/app)
+WebView (http://localhost:47821)  ──HTTP──▶  127.0.0.1:47821  ──▶  Node.js 24 (libnode.so, nodejs-mobile)
+                                                                     └─ server.js + src/ + public/  (extracted to filesDir/app)
 ```
 
 - **No Gradle, no Android Studio, no androidx.** The APK is assembled from the
@@ -17,8 +17,10 @@ WebView  ──HTTP──▶  127.0.0.1:47821  ──▶  Node.js 24 (libnode.so
   `package.json`, `src/`, and `public/` into the APK's assets; the Activity
   extracts them on first launch (or after an app update) and runs
   `server.js` with `libnode.so`.
-- **Loopback only.** The bundled server binds `127.0.0.1:47821`; the
-  network-security config blocks cleartext everywhere else and the manifest
+- **Loopback only.** The bundled server binds `127.0.0.1:47821`; the WebView
+  loads `http://localhost:47821/` (localhost resolves to the same loopback
+  server and works as a YouTube embed origin, unlike the bare `127.0.0.1` IP).
+  The network-security config blocks cleartext everywhere else and the manifest
   requests only `INTERNET` + `ACCESS_NETWORK_STATE`.
 
 ## Layout
@@ -97,12 +99,12 @@ For CI, create your own keystore once and pass it via secrets/env (`BT_KEYSTORE`
 ### Version bumps
 
 - `android:versionCode` / `android:versionName` in `app/AndroidManifest.xml`
-  (currently `20000` / `2.0.0`) must increase for every published update.
+  (currently `20001` / `2.0.1`) must increase for every published update.
 - The extraction logic keys off `versionName`: when it changes, the Activity
   replaces `filesDir/app/` with the freshly bundled web app while keeping the
   user's `filesDir/data/` (accounts, playlists, history, subscriptions).
-- `project.version` in `package.json` is read only for logs/metadata; update it
-  together with the manifest.
+- `project.version` in `package.json` must match `versionName` in the manifest
+  (the build script checks this) and is bundled into the web app metadata.
 
 ## Emulator test build
 

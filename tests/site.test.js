@@ -11,6 +11,7 @@ import {
   robotsTxt,
   sitemapXml,
   llmsTxt,
+  loopbackNavigationRedirect,
 } from '../src/site.js';
 
 const ORIGIN = 'https://beforetube.example';
@@ -19,6 +20,35 @@ const LINKS = {
   releases: 'https://github.com/example/beforetube/releases',
   issues: 'https://github.com/example/beforetube/issues',
 };
+
+test('loopbackNavigationRedirect sends HTML navigations from bare loopback IPs to localhost', () => {
+  const req = (overrides = {}) => ({
+    method: 'GET',
+    headers: { host: '127.0.0.1:3001', accept: 'text/html,application/xhtml+xml', ...overrides.headers },
+    ...overrides,
+  });
+  assert.equal(
+    loopbackNavigationRedirect(req(), new URL('http://127.0.0.1:3001/about?x=1')),
+    'http://localhost:3001/about?x=1',
+  );
+  assert.equal(
+    loopbackNavigationRedirect(
+      req({ headers: { host: '[::1]:3001', accept: 'text/html' }, method: 'HEAD' }),
+      new URL('http://[::1]:3001/'),
+    ),
+    'http://localhost:3001/',
+  );
+  assert.equal(loopbackNavigationRedirect(req({ headers: { host: 'localhost:3001' } }), new URL('http://localhost:3001/')), null);
+  assert.equal(
+    loopbackNavigationRedirect(req({ headers: { host: '127.0.0.1:3001' } }), new URL('http://127.0.0.1:3001/api/health')),
+    null,
+  );
+  assert.equal(
+    loopbackNavigationRedirect(req({ headers: { host: '127.0.0.1:3001', accept: '*/*' } }), new URL('http://127.0.0.1:3001/js/app.js')),
+    null,
+  );
+  assert.equal(loopbackNavigationRedirect(req({ method: 'POST' }), new URL('http://127.0.0.1:3001/')), null);
+});
 
 test('robots.txt allows crawling, blocks the API, and points at the sitemap', () => {
   const body = robotsTxt(ORIGIN);

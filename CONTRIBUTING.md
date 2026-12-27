@@ -162,7 +162,8 @@ toolchains, or generated APKs.
   short list of steps you verified.
 - Keep the PR focused; split unrelated refactors into separate PRs.
 - Make sure `npm test` passes and `node --check` passes for every JS file you
-  touched. CI runs the same checks on Node 22 and 24.
+  touched. The CI workflow template in `docs/ci-workflow.yml` runs the same
+  checks on Node 22 and 24 once enabled (see `docs/LAUNCH.md`).
 
 ## Reporting bugs and security issues
 

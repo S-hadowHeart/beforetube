@@ -4,7 +4,7 @@ A **self-contained APK** that runs the exact BeforeTube server and web app on
 your phone — no hosting, no account, no Play Store.
 
 ```
-WebView ──HTTP──▶ 127.0.0.1:47821 ──▶ Node.js 24 (libnode.so) ──▶ server.js + src/ + public/
+WebView (http://localhost:47821) ──HTTP──▶ 127.0.0.1:47821 ──▶ Node.js 24 (libnode.so) ──▶ server.js + src/ + public/
   ▲                                         ▲
   └── MainActivity loads it after           └── extracted from APK assets into filesDir/app
       /api/health responds
@@ -18,7 +18,11 @@ WebView ──HTTP──▶ 127.0.0.1:47821 ──▶ Node.js 24 (libnode.so) �
 - **Same code as the web app.** `server.js`, `src/`, and `public/` are copied
   into `assets/beforetube/` at build time. The cutoff rule has a single
   implementation and cannot be bypassed from the app shell.
-- **Loopback only.** Node listens on `127.0.0.1:47821`. The network security
+- **Loopback only.** Node listens on `127.0.0.1:47821`, and the WebView loads
+  the app from `http://localhost:47821/` — not the bare IP. YouTube's embedded
+  player intermittently rejects a page whose origin is a raw loopback IP
+  (error 153 / “can’t be played in an embed”); `localhost` reaches the same
+  loopback server and is accepted as an embed origin. The network security
   config allows cleartext HTTP only for `127.0.0.1` and `localhost`; WebView
   navigations to anything else open the system browser. The manifest requests
   only `INTERNET` and `ACCESS_NETWORK_STATE`.
@@ -26,7 +30,7 @@ WebView ──HTTP──▶ 127.0.0.1:47821 ──▶ Node.js 24 (libnode.so) �
   subscriptions live in the app's private storage (`filesDir/data/`) and
   survive app updates. Uninstalling removes them. Nothing is uploaded anywhere
   except YouTube metadata/thumbnail/embed requests.
-- **Package:** `com.beforetube.app`, version `2.0.0` (versionCode `20000`),
+- **Package:** `com.beforetube.app`, version `2.0.1` (versionCode `20001`),
   minSdk 24 (Android 7.0), targetSdk 35, `arm64-v8a`, signed with v2 + v3
   signatures.
 
@@ -76,14 +80,15 @@ the repository URL.
 
 ## Verify the download
 
-Release checksum (arm64-v8a, version 2.0.0 / versionCode 20000, built
-2026-12-26):
+Release checksum (arm64-v8a, version 2.0.1 / versionCode 20001, built
+2026-12-27):
 
 ```
-b7c34a62ace10e3084fd0333be5807859956b32e574ee32d7a6536b653cae713  BeforeTube-Android.apk
+b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad  BeforeTube-Android.apk
 ```
 
-- Size: 26,276,936 bytes (~25.1 MB).
+- Size: 26,276,936 bytes (~25.1 MB). This release supersedes `v2.0.0`, whose
+  APK used the bare `127.0.0.1` WebView origin and could fail embed playback.
 - Signing certificate SHA-256 (same key for every release):
   `b0eaff5c5ab17ef066ef3eeb38353f7442b303b50f80c8979ebf053d8abdd14e`.
 - On a computer: `shasum -a 256 BeforeTube-Android.apk` (macOS/Linux) or
@@ -103,11 +108,11 @@ b7c34a62ace10e3084fd0333be5807859956b32e574ee32d7a6536b653cae713  BeforeTube-And
 | --- | --- |
 | `npm run android:build` (no Gradle) | Builds in ~18 s on a clean machine after SDK install |
 | APK signature (`apksigner verify`) | v2 + v3 verified; cert SHA-256 `b0eaff…dd14e` |
-| Package (`aapt2 dump badging`) | `com.beforetube.app`, versionCode 20000, versionName 2.0.0, compileSdk 35, targetSdk 35, minSdk 24, `arm64-v8a` |
+| Package (`aapt2 dump badging`) | `com.beforetube.app`, versionCode 20001, versionName 2.0.1, compileSdk 35, targetSdk 35, minSdk 24, `arm64-v8a` |
 | Permissions | `INTERNET`, `ACCESS_NETWORK_STATE` only |
 | Native libs | `libnode.so` (stripped, ~65 MB uncompressed), `libc++_shared.so`, `libnative.so`; 16 KB page aligned (`-Wl,-z,max-page-size=16384`) |
 | `libnative.so` | Exports `Java_com_beforetube_app_MainActivity_startNode`; links `libnode.so`, `libc++_shared.so`, `liblog.so` |
-| Size | 25.1 MB (IzzyOnDroid's limit is 30 MB) |
+| Size | 25.1 MB / 26,276,936 bytes (IzzyOnDroid's limit is 30 MB) |
 | Assets | 42 files under `assets/beforetube/` including `server.js`, `src/`, `public/`, `LICENSE`, and the optional `data-seed/home.json` (copied from `data/home.json` if present at build time) |
 
 ### Runtime verification (Android 15 / API 35 emulator)
@@ -118,9 +123,10 @@ emulator — i.e. the APK was the only BeforeTube server present.
 
 | Test | Result |
 | --- | --- |
-| First launch | Extracted bundled web app `2.0.0`; started Node in-process; health check passed; WebView showed the home feed |
+| First launch | Extracted bundled web app `2.0.1`; started Node in-process; health check passed; WebView loaded `http://localhost:47821/` and showed the home feed |
 | On-device server | `GET /api/health` → `{"ok":true,"cutoffDate":"2022-11-30"}`; `/api/home` returned the curated feed; `/api/search?q=lofi` returned verified results (e.g. `lTRiuFIWV54`, published 2019-12-08) |
-| Watch page | Tapped a card; watch page loaded with the YouTube IFrame embed and metadata for verified video `JGwWNGJdvx8` |
+| Watch page / embed fix | The x86_64 build of the same 2.0.1 sources loaded watch pages for `JGwWNGJdvx8`, `dQw4w9WgXcQ`, and `MmB9b5njVbA` from `http://localhost:47821/` without a player error; tapping play on `MmB9b5njVbA` advanced playback to 0:06. Before the fix, the identical build served from `http://127.0.0.1:47821/` showed the “can’t be played in an embed” error for `JGwWNGJdvx8`. |
+| Web embed fix | `npm start` on `http://127.0.0.1:3001` redirected browser navigation to `http://localhost:3001/`; in a desktop browser `dQw4w9WgXcQ` played there with no player error |
 | Cutoff — live | Live broadcast candidate → `403 LIVE_NOW` |
 | Cutoff — post-cutoff | Video published 2026-12-20 → `403 AFTER_CUTOFF` |
 | Accounts on device | Registered `emutest`, created playlist “Emulator Gems”, added a video; `GET /api/auth/me` returned the session |
@@ -142,7 +148,7 @@ executed on the emulator.
 | “Blocked by Play Protect” | More details → Install anyway (only for the official release with a matching checksum). |
 | Loading screen stays on “Starting the local server…” | Wait 10–20 s on first launch; the extraction of ~40 files and Node start can be slow on low-end phones. Tap **Try again**. If it persists, check free storage and that Android System WebView is enabled. |
 | Home feed empty, loading skeleton forever | The phone has no working connection to YouTube (captive portal, DNS filter, region block). API calls and playback need the network even though the server is local. |
-| Blank video / player error | YouTube embed blocked by network or WebView; test in Chrome. WebGL warnings from the emulator are harmless. |
+| Blank video / player error | The persistent player shows a message specific to YouTube's error code (for example 153 = missing/invalid Referer or origin; 101/150 = owner disabled embedding; 100 = unavailable) with an **Open on YouTube** button. 2.0.1 loads from `localhost`, so error 153 should not occur in the app; if playback still fails, test the same video in Chrome or another network. WebGL warnings from the emulator are harmless. |
 | A link opens in Chrome instead of the app | Only `http://127.0.0.1:47821` and `localhost` stay in the WebView; all other http/https links open in the system browser by design. |
 | Back button exits app | Back first exits fullscreen, then navigates the WebView back; pressing back at the start screen twice exits. |
 | Library lost after switching builds | Android wipes app data when the signing key changes or the app is uninstalled. The release keystore in `android/keystore/` must be reused for every update. |
@@ -213,10 +219,11 @@ Both are gitignored — **back them up**.
 
 ### Version bumps
 
-- Increase `android:versionCode` (currently `20000`) and
-  `android:versionName` (`2.0.0`) in
+- Increase `android:versionCode` (currently `20001`) and
+  `android:versionName` (`2.0.1`) in
   [`android/app/AndroidManifest.xml`](../android/app/AndroidManifest.xml) for
-  every published release. Update `version` in `package.json` too.
+  every published release. Update `version` in `package.json` to the same
+  `versionName` (the build script checks they match).
 - `MainActivity` extracts the web app into `filesDir/app` and records a
   `.version` marker. When `versionName` changes, it replaces `filesDir/app/`
   in full but keeps `filesDir/data/` (database, cache, home feed seed is only
@@ -224,7 +231,7 @@ Both are gitignored — **back them up**.
 - Node runs with `BEFORETUBE_ANDROID=1`, `HOST=127.0.0.1`, `PORT=47821`,
   `BEFORETUBE_DATA_DIR=filesDir/data`, `HOME=filesDir/data/home`,
   `TMPDIR=filesDir/data/tmp`, and `NODE_ENV=production`. The WebView user
-  agent gets the suffix ` BeforeTubeAndroid/2.0.0`.
+  agent gets the suffix ` BeforeTubeAndroid/2.0.1`.
 - If a server-side change alters how data is extracted, the existing
   `filesDir/data/home.json` is refreshed automatically when stale; nothing
   else needs migration for users.
@@ -295,9 +302,9 @@ Before the first public release (only the repository owner can do these):
    ```bash
    node scripts/configure-repo.mjs <owner>/<repo>
    ```
-2. **Tag a GitHub release** (e.g. `v2.0.0`, target `main`), with a title and
+2. **Tag a GitHub release** (e.g. `v2.0.1`, target `main`), with a title and
    notes (use the template below, based on
-   `fastlane/metadata/android/en-US/changelogs/20000.txt`).
+   `fastlane/metadata/android/en-US/changelogs/20001.txt`).
 3. **Upload release assets:**
    `dist/beforetube-android.apk` and `dist/beforetube-android.apk.sha256`.
    (The `.idsig` file is optional; upload it if your release process uses v4
@@ -305,28 +312,35 @@ Before the first public release (only the repository owner can do these):
 4. **Verify the published artifact** by downloading it and checking the
    SHA-256 again, and confirm `GET /download/beforetube-android.apk` on your
    hosted instance either serves your `dist/` copy or redirects to the release.
-5. **Keep checksums in sync.** The checksum above matches the `v2.0.0` release
-   APK built after configuring the repo. Every rebuild produces a new checksum
-   (signing timestamps change); update this file and the release notes when you
-   upload a rebuilt APK.
+5. **Keep checksums in sync.** The checksum above matches the `v2.0.1` release
+   APK. Every rebuild produces a new checksum (signing timestamps change);
+   update this file, `/android`, and the release notes when you upload a
+   rebuilt APK. Never replace assets under an existing tag.
 6. **Record the signing certificate** in the release notes (optional but helps
    users and repositories verify continuity): `b0eaff5c…dd14e`.
 
 ### GitHub release notes template
 
 ```markdown
-## BeforeTube 2.0.0 for Android
+## BeforeTube 2.0.1 for Android
 
-Self-contained APK: bundles its own Node.js server, runs entirely on the phone.
-No hosting, no account, no ads, no trackers.
+Embed playback fix. Self-contained APK: bundles its own Node.js server, runs
+entirely on the phone. No hosting, no account, no ads, no trackers.
 
+- Loads the app from `http://localhost:47821/` instead of the bare loopback
+  IP, so YouTube's embedded player accepts the page origin and plays reliably.
+- Player errors now show the YouTube error code and keep an Open on YouTube
+  fallback.
 - arm64-v8a, Android 7.0+ (minSdk 24), targetSdk 35, ~25 MB
-- SHA-256: `b7c34a62ace10e3084fd0333be5807859956b32e574ee32d7a6536b653cae713`
+- SHA-256: `b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad`
 - Signing certificate SHA-256: `b0eaff5c5ab17ef066ef3eeb38353f7442b303b50f80c8979ebf053d8abdd14e`
 
 Assets:
 - `beforetube-android.apk`
 - `beforetube-android.apk.sha256`
+
+Upgrading from 2.0.0: install over the existing app; same signing key, local
+accounts and libraries are preserved.
 
 Verify: `shasum -a 256 beforetube-android.apk`
 Install steps and Play Protect explanation: <your-site>/android

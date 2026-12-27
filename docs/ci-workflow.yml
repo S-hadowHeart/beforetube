@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check
+        run: |
+          for file in server.js src/*.js scripts/*.mjs tests/*.js public/sw.js public/js/*.js; do
+            node --check "$file"
+          done
+      - name: Run offline test suite
+        run: npm test
+      - name: Check for unconfigured template tokens
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            for (const f of ["public/index.html", "public/about.html", "public/android.html", "public/privacy.html"]) {
+              const s = fs.readFileSync(f, "utf8");
+              if (!s.includes("{{SITE_URL}}")) throw new Error(f + " is missing SEO tokens");
+            }
+          '

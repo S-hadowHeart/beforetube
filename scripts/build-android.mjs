@@ -60,6 +60,9 @@ const BUILD_DIR = path.join(ANDROID_DIR, 'build');
 const DIST_DIR = path.join(ROOT, 'dist');
 
 const APP_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const APP_MANIFEST = readFileSync(path.join(APP_DIR, 'AndroidManifest.xml'), 'utf8');
+const APP_VERSION_CODE = Number(APP_MANIFEST.match(/android:versionCode="(\d+)"/)?.[1] || 0);
+const MANIFEST_VERSION_NAME = APP_MANIFEST.match(/android:versionName="([^"]+)"/)?.[1];
 const NODE_MOBILE_VERSION = '24.24.0-0';
 const NODE_MOBILE_ZIP = `nodejs-mobile-android-${NODE_MOBILE_VERSION}.zip`;
 const NODE_MOBILE_URL = `https://github.com/digidem/nodejs-mobile/releases/download/v${NODE_MOBILE_VERSION}/${NODE_MOBILE_ZIP}`;
@@ -410,6 +413,14 @@ function signingConfig(toolchain) {
 
 async function main() {
   const started = Date.now();
+  if (!Number.isInteger(APP_VERSION_CODE) || APP_VERSION_CODE <= 0) {
+    fail('android/app/AndroidManifest.xml is missing a numeric android:versionCode.');
+  }
+  if (MANIFEST_VERSION_NAME !== APP_VERSION) {
+    fail(
+      `Version mismatch: package.json says ${APP_VERSION} but AndroidManifest.xml says ${MANIFEST_VERSION_NAME || '(missing)'}.`,
+    );
+  }
   const abiConfig = ABI_TARGETS[ABI];
   if (!abiConfig) fail(`Unsupported BT_ABI="${ABI}". Use one of: ${Object.keys(ABI_TARGETS).join(', ')}.`);
   step('Checking toolchain');
@@ -640,7 +651,7 @@ async function main() {
 
   console.log(`\n${C.green('✔ APK built')} in ${seconds}s`);
   info(`File:      ${path.relative(ROOT, outApk)} (${sizeMb} MB)`);
-  info(`Version:   ${APP_VERSION} (versionCode ${20000}) · minSdk ${MIN_SDK} · ${ABI}` + (ABI === DEFAULT_ABI ? '' : ' · test build'));
+  info(`Version:   ${APP_VERSION} (versionCode ${APP_VERSION_CODE}) · minSdk ${MIN_SDK} · ${ABI}` + (ABI === DEFAULT_ABI ? '' : ' · test build'));
   info(`SHA-256:   ${sha256}`);
   if (certLine) info(`Signer:    ${certLine.trim()}`);
   info(`Checksum:  ${path.relative(ROOT, `${outApk}.sha256`)}`);
