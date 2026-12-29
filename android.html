@@ -40,7 +40,7 @@
             "name": "BeforeTube for Android",
             "operatingSystem": "Android",
             "applicationCategory": "EntertainmentApplication",
-            "softwareVersion": "2.0.1",
+            "softwareVersion": "2.0.2",
             "isAccessibleForFree": true,
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "license": "https://opensource.org/license/mit",
@@ -52,7 +52,9 @@
               "Verified November 30, 2022 publish-date cutoff",
               "Persistent player with miniplayer",
               "Playlists, likes, watch later, history, subscriptions",
-              "Local accounts stored on the device"
+              "Local accounts stored on the device",
+              "Notification, lock-screen, headset and Bluetooth media controls",
+              "Background and screen-off playback"
             ]
           },
           {
@@ -79,6 +81,14 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Not currently. New personal Google Play developer accounts must run a closed test with at least 12 testers for 14 continuous days before applying for production access, and Play policies around WebView-based apps are strict. Until then, install the web app from this site or sideload the APK from GitHub releases."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it keep playing with the screen off?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "In the APK, yes. While a video is loaded, a media-style notification and a foreground playback service keep the app alive, and a partial wake lock keeps audio going with the screen off. Play, pause, next, seek and Close work from the notification shade and through the system media session used by lock screens, headsets and Bluetooth. The web/PWA version uses the browser Media Session API where available, but browsers may pause background tabs on their own."
                 }
               },
               {
@@ -197,6 +207,7 @@
                 <li>App interface cached for offline launching; video still streams from YouTube.</li>
                 <li>Updates automatically the next time you open it online.</li>
                 <li>Works on Android, iPhone/iPad, Windows, macOS, ChromeOS and Linux.</li>
+                <li>Best-effort system media controls (lock-screen / headset keys) through the browser Media Session API; background behavior depends on the browser.</li>
                 <li>Uses the same local accounts and library as this browser.</li>
               </ul>
             </article>
@@ -239,7 +250,7 @@
             <div class="download-meta">
               <div class="meta-chip">
                 <small>Version</small>
-                <strong>2.0.1</strong>
+                <strong>2.0.2</strong>
               </div>
               <div class="meta-chip">
                 <small>License</small>
@@ -358,6 +369,7 @@
                   <li>Home feed loaded from the bundled server, with no hosting</li>
                   <li>On-device accounts, playlists and sessions survived a force-stop relaunch</li>
                   <li>Watch page played through YouTube’s embed</li>
+                  <li>Notification controls and the system media session worked (play, pause, next, seek, Close); background and screen-off playback continued</li>
                   <li>Videos published on or after Nov 30, 2022 were rejected with <code>403</code></li>
                 </ul>
                 <div class="btn-row">
@@ -393,6 +405,7 @@
               <ul class="check-list" style="grid-template-columns: 1fr; margin-top: 0">
                 <li>You don’t want to run or pay for a server.</li>
                 <li>You’re on Android and happy to allow an install from your browser once.</li>
+                <li>You want notification, lock-screen, headset and Bluetooth controls, plus playback with the app in the background or the screen off.</li>
                 <li>You want the whole app — server included — offline on your phone.</li>
                 <li>You can check a checksum and trust the GitHub release.</li>
               </ul>
@@ -417,6 +430,17 @@
                 not one Play Protect has seen before. That is the same warning many legitimate
                 open-source Android apps get when installed from GitHub. Only install it from the
                 official links here or in the repository, and compare the SHA-256 checksum first.
+              </p>
+            </details>
+            <details>
+              <summary>Does it keep playing with the screen off?</summary>
+              <p>
+                In the APK, yes: while a video is loaded, a media-style notification and a foreground
+                playback service keep the app alive, and a partial wake lock keeps audio going with
+                the screen off. Play, pause, next, seek and Close work from the notification shade and
+                through the system media session used by lock screens, headsets and Bluetooth. The
+                web/PWA version uses the browser’s Media Session API where available, but browsers may
+                pause background tabs on their own.
               </p>
             </details>
             <details>
