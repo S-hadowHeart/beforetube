@@ -13,8 +13,9 @@ WebView (http://localhost:47821) ──HTTP──▶ 127.0.0.1:47821 ──▶ N
 - **Bundled runtime:** Node.js 24.24.0 for Android from
   [nodejs-mobile](https://github.com/digidem/nodejs-mobile/releases/tag/v24.24.0-0)
   (`libnode.so`, `arm64-v8a`) + the NDK's `libc++_shared.so`.
-- **No Gradle, no Android Studio, no androidx.** One Java Activity, one JNI
-  function, and a Node build script assemble the APK from the command line.
+- **No Gradle, no Android Studio, no androidx.** A small Java layer (Activity +
+  media controls, service, receiver), one JNI function, and a Node build script
+  assemble the APK from the command line.
 - **Same code as the web app.** `server.js`, `src/`, and `public/` are copied
   into `assets/beforetube/` at build time. The cutoff rule has a single
   implementation and cannot be bypassed from the app shell.
@@ -24,13 +25,21 @@ WebView (http://localhost:47821) ──HTTP──▶ 127.0.0.1:47821 ──▶ N
   (error 153 / “can’t be played in an embed”); `localhost` reaches the same
   loopback server and is accepted as an embed origin. The network security
   config allows cleartext HTTP only for `127.0.0.1` and `localhost`; WebView
-  navigations to anything else open the system browser. The manifest requests
-  only `INTERNET` and `ACCESS_NETWORK_STATE`.
+  navigations to anything else open the system browser. Permissions are
+  `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, and
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — all normal permissions with no runtime
+  prompts.
+- **Media controls and playback in the background.** A native `MediaSession`
+  and `MediaStyle` notification mirror the web player (title, channel, artwork,
+  seek bar, play/pause, next, Close). A `mediaPlayback` foreground service and
+  a partial wake lock keep audio playing with the app backgrounded or the
+  screen off; the wake lock is released on pause or Close. See
+  [Media controls and background playback](#media-controls-and-background-playback).
 - **Private data.** Accounts, sessions, playlists, likes, history, and
   subscriptions live in the app's private storage (`filesDir/data/`) and
   survive app updates. Uninstalling removes them. Nothing is uploaded anywhere
   except YouTube metadata/thumbnail/embed requests.
-- **Package:** `com.beforetube.app`, version `2.0.1` (versionCode `20001`),
+- **Package:** `com.beforetube.app`, version `2.0.2` (versionCode `20002`),
   minSdk 24 (Android 7.0), targetSdk 35, `arm64-v8a`, signed with v2 + v3
   signatures.
 
@@ -38,6 +47,7 @@ WebView (http://localhost:47821) ──HTTP──▶ 127.0.0.1:47821 ──▶ N
 
 - [Install on your phone](#install-on-your-phone)
 - [Verify the download](#verify-the-download)
+- [Media controls and background playback](#media-controls-and-background-playback)
 - [What is verified](#what-is-verified)
 - [Troubleshooting on a phone](#troubleshooting-on-a-phone)
 - [Build from source](#build-from-source)
@@ -80,15 +90,17 @@ the repository URL.
 
 ## Verify the download
 
-Release checksum (arm64-v8a, version 2.0.1 / versionCode 20001, built
-2026-12-27):
+Release checksum (arm64-v8a, version 2.0.2 / versionCode 20002, built
+2026-12-29):
 
 ```
-b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad  BeforeTube-Android.apk
+ede569fb97e66f5a8fd2e43442aff232d581ef0b5e05121d6b14c75f70bbbd45  BeforeTube-Android.apk
 ```
 
-- Size: 26,276,936 bytes (~25.1 MB). This release supersedes `v2.0.0`, whose
-  APK used the bare `127.0.0.1` WebView origin and could fail embed playback.
+- Size: 26,293,707 bytes (~25.1 MB). This release adds
+  notification/lock-screen/headset/Bluetooth media controls and
+  background/screen-off playback, and supersedes `v2.0.1` (embed playback fix)
+  and `v2.0.0`.
 - Signing certificate SHA-256 (same key for every release):
   `b0eaff5c5ab17ef066ef3eeb38353f7442b303b50f80c8979ebf053d8abdd14e`.
 - On a computer: `shasum -a 256 BeforeTube-Android.apk` (macOS/Linux) or
@@ -100,6 +112,63 @@ b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad  BeforeTube-And
   certificate digest above and `Verified using v2 scheme: true`,
   `v3 scheme: true`.
 
+## Media controls and background playback
+
+The Android shell publishes a native `MediaSession` and `MediaStyle`
+notification from the web player's state, so playback can be controlled without
+the app in front:
+
+- **Where controls appear:** notification shade, Android 13+ media player card,
+  lock screen, headset buttons, Bluetooth and other media-button devices. The
+  notification shows the video title, channel, thumbnail, elapsed/duration seek
+  bar and Close. Previous (from a lock screen/media button) restarts the current
+  video; Next plays the next verified up-next video when one exists.
+- **Bridge:** `public/js/player.js` sends player state immediately on state
+  changes and at most once every 5 seconds while playing through
+  `window.BeforeTubeAndroid.updateMediaState(json)`. `MainActivity.MediaBridge`
+  forwards it to `AndroidMediaControls`. System actions come back through
+  `window.__beforetubeMediaControl(action, value)`.
+- **Android 13+ buttons:** the system derives media buttons from `PlaybackState`
+  (not `Notification.Action`). `AndroidMediaControls` publishes play/pause,
+  seek, skip-to-next and a custom `Close` action in `PlaybackState`; the
+  notification also keeps regular actions for Android 7–12.
+- **Background playback:** while a video is loaded (`paused`, `buffering`,
+  `playing`, or `ended`), `MediaWebView` ignores the
+  `onWindowVisibilityChanged(GONE)` callback that would otherwise mark the page
+  hidden and make the YouTube embed pause itself. When the player closes,
+  `syncWindowVisibility()` passes the real visibility through again.
+- **Screen-off playback:** `PlaybackService` is a non-exported foreground
+  service with type `mediaPlayback` that reuses notification ID `47821`. It is
+  started while a video is loaded (including paused, so resuming from the lock
+  screen still works after the Activity is backgrounded) and stopped on Close or
+  session release. A `PARTIAL_WAKE_LOCK` named `BeforeTube:playback` is held only
+  while `playing`/`buffering`; pause, end and Close release it.
+- **Closing:** the notification is ongoing while a video is loaded; use its
+  Close button (or close the player in the app) to end the session. Close stops
+  the service, removes the notification, releases the wake lock, clears the
+  `MediaSession`, and calls `closePlayer()` in the page.
+- **Permissions:** `WAKE_LOCK`, `FOREGROUND_SERVICE` and
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK` are normal permissions and show no prompt.
+  Media-session notifications are exempt from the Android 13+
+  `POST_NOTIFICATIONS` runtime permission, so BeforeTube does not declare or
+  request it.
+- **Web/PWA fallback:** outside the APK, `player.js` uses
+  `navigator.mediaSession` when available: metadata/artwork, playback state,
+  position, and play/pause/seek/seek-by/next-track handlers. Background and
+  screen-off behavior there depends on the browser and is not guaranteed.
+
+Useful emulator checks:
+
+```bash
+ADB="$ANDROID_HOME/platform-tools/adb"
+"$ADB" shell dumpsys media_session | grep -A3 "BeforeTube"
+"$ADB" shell dumpsys activity services com.beforetube.app | grep -E "PlaybackService|isForeground"
+"$ADB" shell dumpsys power | grep "BeforeTube:playback"
+"$ADB" shell cmd media_session dispatch pause   # works screen-off
+"$ADB" shell cmd media_session dispatch play
+"$ADB" shell cmd media_session dispatch next
+```
+
 ## What is verified
 
 ### Build and static verification
@@ -108,11 +177,11 @@ b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad  BeforeTube-And
 | --- | --- |
 | `npm run android:build` (no Gradle) | Builds in ~18 s on a clean machine after SDK install |
 | APK signature (`apksigner verify`) | v2 + v3 verified; cert SHA-256 `b0eaff…dd14e` |
-| Package (`aapt2 dump badging`) | `com.beforetube.app`, versionCode 20001, versionName 2.0.1, compileSdk 35, targetSdk 35, minSdk 24, `arm64-v8a` |
-| Permissions | `INTERNET`, `ACCESS_NETWORK_STATE` only |
+| Package (`aapt2 dump badging`) | `com.beforetube.app`, versionCode 20002, versionName 2.0.2, compileSdk 35, targetSdk 35, minSdk 24, `arm64-v8a` |
+| Permissions | `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (all normal, no runtime prompts) |
 | Native libs | `libnode.so` (stripped, ~65 MB uncompressed), `libc++_shared.so`, `libnative.so`; 16 KB page aligned (`-Wl,-z,max-page-size=16384`) |
 | `libnative.so` | Exports `Java_com_beforetube_app_MainActivity_startNode`; links `libnode.so`, `libc++_shared.so`, `liblog.so` |
-| Size | 25.1 MB / 26,276,936 bytes (IzzyOnDroid's limit is 30 MB) |
+| Size | 25.1 MB / 26,293,707 bytes (IzzyOnDroid's limit is 30 MB) |
 | Assets | 42 files under `assets/beforetube/` including `server.js`, `src/`, `public/`, `LICENSE`, and the optional `data-seed/home.json` (copied from `data/home.json` if present at build time) |
 
 ### Runtime verification (Android 15 / API 35 emulator)
@@ -123,10 +192,15 @@ emulator — i.e. the APK was the only BeforeTube server present.
 
 | Test | Result |
 | --- | --- |
-| First launch | Extracted bundled web app `2.0.1`; started Node in-process; health check passed; WebView loaded `http://localhost:47821/` and showed the home feed |
+| First launch | Extracted bundled web app `2.0.2`; started Node in-process; health check passed; WebView loaded `http://localhost:47821/` and showed the home feed |
 | On-device server | `GET /api/health` → `{"ok":true,"cutoffDate":"2022-11-30"}`; `/api/home` returned the curated feed; `/api/search?q=lofi` returned verified results (e.g. `lTRiuFIWV54`, published 2019-12-08) |
-| Watch page / embed fix | The x86_64 build of the same 2.0.1 sources loaded watch pages for `JGwWNGJdvx8`, `dQw4w9WgXcQ`, and `MmB9b5njVbA` from `http://localhost:47821/` without a player error; tapping play on `MmB9b5njVbA` advanced playback to 0:06. Before the fix, the identical build served from `http://127.0.0.1:47821/` showed the “can’t be played in an embed” error for `JGwWNGJdvx8`. |
+| Watch page / embed fix | The x86_64 build of the same 2.0.2 sources loaded watch pages for `JGwWNGJdvx8`, `dQw4w9WgXcQ`, and `MmB9b5njVbA` from `http://localhost:47821/` without a player error; tapping play on `MmB9b5njVbA` advanced playback to 0:06. Before the fix, the identical build served from `http://127.0.0.1:47821/` showed the “can’t be played in an embed” error for `JGwWNGJdvx8`. |
 | Web embed fix | `npm start` on `http://127.0.0.1:3001` redirected browser navigation to `http://localhost:3001/`; in a desktop browser `dQw4w9WgXcQ` played there with no player error |
+| Web Media Session fallback | Ran the web app (`npm start`, `http://localhost:3001`) in a desktop browser: the persistent player published `MediaMetadata` (title, channel, album BeforeTube, hqdefault artwork) and `playbackState` playing/paused. `window.__beforetubeMediaControl` play, pause, seek(92000), close worked with no console errors, and the service worker upgraded to cache `beforetube-shell-v2.0.2` and removed the old cache. |
+| MediaSession + notification | Active `MediaSession` with title, channel, duration and artwork, `actions=807` while an up-next video existed, and a custom `Close` action; MediaStyle notification showed title, artwork, Pause/Next/Close (Android 15 System UI renders Play/Pause, Close, Next from `PlaybackState`) and a working seek bar (dragging jumped the web player to ~45 s). |
+| Notification controls | Tapping notification Play/Pause resumed playback and reacquired the wake lock; Next loaded the following verified video with fresh metadata; Close closed the player, removed the notification, stopped `PlaybackService`, cleared the `MediaSession` to `STATE_NONE` and released the wake lock. |
+| Background playback | After pressing Home while a video was playing, the WebView kept playing and the reported position advanced; the foreground service stayed running and the wake lock stayed held. |
+| Screen-off playback + controls | With the screen off, playback position kept advancing (~5 s per 5 s) with `PlaybackService` `isForeground=true`, `foregroundId=47821`, `types=0x00000002` and wake lock `BeforeTube:playback` held. `cmd media_session dispatch pause` while screen-off paused playback, changed the notification to Play and released the wake lock; `dispatch play` resumed and reacquired it; `dispatch next` loaded and played the next verified video. These are the same `MediaSession` callbacks used by lock screens, Bluetooth and headset buttons; physical accessories were not available on the emulator, so the `KEYCODE_MEDIA_*` media-button handler is covered by code review rather than hardware testing. |
 | Cutoff — live | Live broadcast candidate → `403 LIVE_NOW` |
 | Cutoff — post-cutoff | Video published 2026-12-20 → `403 AFTER_CUTOFF` |
 | Accounts on device | Registered `emutest`, created playlist “Emulator Gems”, added a video; `GET /api/auth/me` returned the session |
@@ -135,7 +209,9 @@ emulator — i.e. the APK was the only BeforeTube server present.
 | Logs | No `AndroidRuntime` crashes; only emulator-GPU warnings (`WebGL1 blocklisted`, `tile memory limits exceeded`) |
 
 **Still worth doing before wide promotion:** install `dist/beforetube-android.apk`
-on a real arm64 phone and confirm launch + playback on a physical device.
+on a real arm64 phone and confirm launch, playback, screen-off/background
+playback, lock-screen controls, and a Bluetooth or wired headset button on a
+physical device.
 The arm64 artifact is built from the same sources and was verified statically
 (signature, badging, dependencies, alignment); only the x86_64 variant was
 executed on the emulator.
@@ -148,7 +224,9 @@ executed on the emulator.
 | “Blocked by Play Protect” | More details → Install anyway (only for the official release with a matching checksum). |
 | Loading screen stays on “Starting the local server…” | Wait 10–20 s on first launch; the extraction of ~40 files and Node start can be slow on low-end phones. Tap **Try again**. If it persists, check free storage and that Android System WebView is enabled. |
 | Home feed empty, loading skeleton forever | The phone has no working connection to YouTube (captive portal, DNS filter, region block). API calls and playback need the network even though the server is local. |
-| Blank video / player error | The persistent player shows a message specific to YouTube's error code (for example 153 = missing/invalid Referer or origin; 101/150 = owner disabled embedding; 100 = unavailable) with an **Open on YouTube** button. 2.0.1 loads from `localhost`, so error 153 should not occur in the app; if playback still fails, test the same video in Chrome or another network. WebGL warnings from the emulator are harmless. |
+| Blank video / player error | The persistent player shows a message specific to YouTube's error code (for example 153 = missing/invalid Referer or origin; 101/150 = owner disabled embedding; 100 = unavailable) with an **Open on YouTube** button. 2.0.2 loads from `localhost`, so error 153 should not occur in the app; if playback still fails, test the same video in Chrome or another network. WebGL warnings from the emulator are harmless. |
+| No media controls or notification | Load a video first; the media notification appears only while a verified video is loaded. On Android 13+ the system renders Play/Pause, Next and Close from the app's `MediaSession`/`PlaybackState`. Make sure notifications are allowed for BeforeTube in system settings. Close is a deliberate button, so the ongoing notification cannot be swiped away by accident. |
+| Playback stops when backgrounded or screen off | In a browser/PWA this depends on the browser; in the APK, exclude BeforeTube from aggressive OEM battery savers (Settings → Battery → unrestricted) and resume after pausing. The partial wake lock is held while playing/buffering and released on pause by design. |
 | A link opens in Chrome instead of the app | Only `http://127.0.0.1:47821` and `localhost` stay in the WebView; all other http/https links open in the system browser by design. |
 | Back button exits app | Back first exits fullscreen, then navigates the WebView back; pressing back at the start screen twice exits. |
 | Library lost after switching builds | Android wipes app data when the signing key changes or the app is uninstalled. The release keystore in `android/keystore/` must be reused for every update. |
@@ -219,8 +297,8 @@ Both are gitignored — **back them up**.
 
 ### Version bumps
 
-- Increase `android:versionCode` (currently `20001`) and
-  `android:versionName` (`2.0.1`) in
+- Increase `android:versionCode` (currently `20002`) and
+  `android:versionName` (`2.0.2`) in
   [`android/app/AndroidManifest.xml`](../android/app/AndroidManifest.xml) for
   every published release. Update `version` in `package.json` to the same
   `versionName` (the build script checks they match).
@@ -231,7 +309,7 @@ Both are gitignored — **back them up**.
 - Node runs with `BEFORETUBE_ANDROID=1`, `HOST=127.0.0.1`, `PORT=47821`,
   `BEFORETUBE_DATA_DIR=filesDir/data`, `HOME=filesDir/data/home`,
   `TMPDIR=filesDir/data/tmp`, and `NODE_ENV=production`. The WebView user
-  agent gets the suffix ` BeforeTubeAndroid/2.0.1`.
+  agent gets the suffix ` BeforeTubeAndroid/2.0.2`.
 - If a server-side change alters how data is extracted, the existing
   `filesDir/data/home.json` is refreshed automatically when stale; nothing
   else needs migration for users.
@@ -270,6 +348,14 @@ curl -s http://127.0.0.1:47821/api/health
 "$ADB" -e exec-out screencap -p > /tmp/emulator-home.png
 ```
 
+To exercise media controls on the emulator, open a watch page, play a video,
+press Home, and run the `cmd media_session dispatch` commands from
+[Media controls and background playback](#media-controls-and-background-playback);
+`dumpsys notification --noredact`, `dumpsys activity services`, and `dumpsys
+power` show the notification, foreground service, and wake lock. System UI taps
+can be located with `uiautomator dump`; allow a few seconds for animations on a
+software-rendered emulator.
+
 To test the cutoff through the on-device server, pick any current video from
 `https://www.youtube.com/results?search_query=news` and call
 `curl -i http://127.0.0.1:47821/api/video/<id>` — it must answer `403
@@ -302,9 +388,9 @@ Before the first public release (only the repository owner can do these):
    ```bash
    node scripts/configure-repo.mjs <owner>/<repo>
    ```
-2. **Tag a GitHub release** (e.g. `v2.0.1`, target `main`), with a title and
+2. **Tag a GitHub release** (e.g. `v2.0.2`, target `main`), with a title and
    notes (use the template below, based on
-   `fastlane/metadata/android/en-US/changelogs/20001.txt`).
+   `fastlane/metadata/android/en-US/changelogs/20002.txt`).
 3. **Upload release assets:**
    `dist/beforetube-android.apk` and `dist/beforetube-android.apk.sha256`.
    (The `.idsig` file is optional; upload it if your release process uses v4
@@ -312,7 +398,7 @@ Before the first public release (only the repository owner can do these):
 4. **Verify the published artifact** by downloading it and checking the
    SHA-256 again, and confirm `GET /download/beforetube-android.apk` on your
    hosted instance either serves your `dist/` copy or redirects to the release.
-5. **Keep checksums in sync.** The checksum above matches the `v2.0.1` release
+5. **Keep checksums in sync.** The checksum above matches the `v2.0.2` release
    APK. Every rebuild produces a new checksum (signing timestamps change);
    update this file, `/android`, and the release notes when you upload a
    rebuilt APK. Never replace assets under an existing tag.
@@ -322,25 +408,32 @@ Before the first public release (only the repository owner can do these):
 ### GitHub release notes template
 
 ```markdown
-## BeforeTube 2.0.1 for Android
+## BeforeTube 2.0.2 for Android
 
-Embed playback fix. Self-contained APK: bundles its own Node.js server, runs
-entirely on the phone. No hosting, no account, no ads, no trackers.
+Media controls and background playback. Self-contained APK: bundles its own
+Node.js server, runs entirely on the phone. No hosting, no account, no ads, no
+trackers.
 
-- Loads the app from `http://localhost:47821/` instead of the bare loopback
-  IP, so YouTube's embedded player accepts the page origin and plays reliably.
-- Player errors now show the YouTube error code and keep an Open on YouTube
-  fallback.
-- arm64-v8a, Android 7.0+ (minSdk 24), targetSdk 35, ~25 MB
-- SHA-256: `b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad`
+- Notification, lock-screen, headset and Bluetooth controls: play/pause, next,
+  seek, and Close (via Android MediaSession + MediaStyle notification).
+- Videos keep playing with the app in the background or the screen off. A
+  mediaPlayback foreground service and partial wake lock keep playback alive
+  and release the wake lock on pause/Close.
+- The notification shows title, channel, thumbnail and a seek bar. The web/PWA
+  player also uses the browser Media Session API where available.
+- New permissions are normal permissions (WAKE_LOCK, FOREGROUND_SERVICE,
+  FOREGROUND_SERVICE_MEDIA_PLAYBACK) granted at install; no runtime prompts.
+- Still strict: only videos verified as published before Nov 30, 2022.
+- arm64-v8a, Android 7.0+ (minSdk 24), targetSdk 35, ~25.1 MB
+- SHA-256: `ede569fb97e66f5a8fd2e43442aff232d581ef0b5e05121d6b14c75f70bbbd45`
 - Signing certificate SHA-256: `b0eaff5c5ab17ef066ef3eeb38353f7442b303b50f80c8979ebf053d8abdd14e`
 
 Assets:
 - `beforetube-android.apk`
 - `beforetube-android.apk.sha256`
 
-Upgrading from 2.0.0: install over the existing app; same signing key, local
-accounts and libraries are preserved.
+Upgrading from 2.0.1 or 2.0.0: install over the existing app; same signing key,
+local accounts and libraries are preserved.
 
 Verify: `shasum -a 256 beforetube-android.apk`
 Install steps and Play Protect explanation: <your-site>/android

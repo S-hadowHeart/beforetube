@@ -1,0 +1,6 @@
+Media controls and background playback.
+
+• Added notification, lock-screen, headset and Bluetooth controls: play, pause, next, seek, and Close.
+• Videos keep playing with the app in the background or the screen off (foreground playback service + wake lock, released on pause/close).
+• The notification shows the title, channel, artwork, and a seek bar; the web/PWA player uses the browser Media Session API where available.
+• Added normal media-playback permissions only (no runtime prompts). Same strict pre-Nov 30, 2022 cutoff.

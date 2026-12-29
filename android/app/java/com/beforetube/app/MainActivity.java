@@ -3,6 +3,7 @@ package com.beforetube.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
@@ -22,6 +23,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -94,7 +96,8 @@ public class MainActivity extends Activity {
   private native int startNode(String appDir, String entryScript, String dataDir, int port);
 
   private FrameLayout root;
-  private WebView webView;
+  private MediaWebView webView;
+  private AndroidMediaControls mediaControls;
   private View loadingView;
   private TextView loadingStatus;
   private View errorView;
@@ -103,7 +106,7 @@ public class MainActivity extends Activity {
   private View fullscreenView;
   private WebChromeClient.CustomViewCallback fullscreenCallback;
 
-  private String appVersion = "2.0.1";
+  private String appVersion = "2.0.2";
   private volatile boolean destroyed = false;
   private volatile boolean nodeStarted = false;
   private volatile boolean nodeExited = false;
@@ -121,6 +124,9 @@ public class MainActivity extends Activity {
     root.setBackgroundColor(COLOR_BG);
 
     webView = createWebView();
+    mediaControls =
+        new AndroidMediaControls(this, (action, valueMs) -> dispatchMediaAction(action, valueMs));
+    webView.addJavascriptInterface(new MediaBridge(), "BeforeTubeAndroid");
     root.addView(
         webView,
         new FrameLayout.LayoutParams(
@@ -150,12 +156,12 @@ public class MainActivity extends Activity {
     } catch (Exception ignored) {
       // Fall through to the build-time default.
     }
-    return "2.0.1";
+    return "2.0.2";
   }
 
   @SuppressLint("SetJavaScriptEnabled")
-  private WebView createWebView() {
-    WebView view = new WebView(this);
+  private MediaWebView createWebView() {
+    MediaWebView view = new MediaWebView(this);
     view.setBackgroundColor(COLOR_BG);
     view.setOverScrollMode(View.OVER_SCROLL_NEVER);
     view.setVerticalScrollBarEnabled(false);
@@ -186,6 +192,35 @@ public class MainActivity extends Activity {
     view.setWebViewClient(new BtWebViewClient());
     view.setWebChromeClient(new BtChromeClient());
     return view;
+  }
+
+  /**
+   * WebView that can keep Chromium's page visibility at VISIBLE while a video is
+   * loaded. When the Activity goes to the background, Android dispatches
+   * onWindowVisibilityChanged(GONE); Chromium would then mark the page hidden
+   * and the YouTube embed would pause itself. Skipping that one callback while
+   * media is active lets audio continue behind the lock screen and other apps.
+   * When playback is closed (or the Activity is destroyed) normal visibility is
+   * restored so the WebView can pause and save battery.
+   */
+  private final class MediaWebView extends WebView {
+    MediaWebView(Context context) {
+      super(context);
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+      if (visibility == View.GONE && !destroyed && mediaControls != null
+          && mediaControls.hasActiveMedia()) {
+        return;
+      }
+      super.onWindowVisibilityChanged(visibility);
+    }
+
+    /** Re-applies the real window visibility after media becomes inactive. */
+    void syncWindowVisibility() {
+      if (!destroyed) super.onWindowVisibilityChanged(getWindowVisibility());
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -568,6 +603,60 @@ public class MainActivity extends Activity {
   }
 
   // ---------------------------------------------------------------------------
+  // Media controls bridge: page -> system notification, system buttons -> page.
+  // ---------------------------------------------------------------------------
+
+  /** Receives player state updates from the bundled local page. */
+  public final class MediaBridge {
+    @JavascriptInterface
+    public void updateMediaState(String json) {
+      AndroidMediaControls controls = mediaControls;
+      if (controls == null || destroyed) return;
+      controls.updateFromJson(json);
+      MediaWebView view = webView;
+      if (view != null) {
+        view.post(
+            () -> {
+              if (!destroyed && mediaControls != null && !mediaControls.hasActiveMedia()) {
+                MediaWebView current = webView;
+                if (current != null) current.syncWindowVisibility();
+              }
+            });
+      }
+    }
+  }
+
+  private void dispatchMediaAction(String action, long valueMs) {
+    if (destroyed || webView == null || action == null) return;
+    String js;
+    switch (action) {
+      case "seek":
+      case "seekBy":
+        js =
+            "window.__beforetubeMediaControl&&window.__beforetubeMediaControl('"
+                + action
+                + "',"
+                + valueMs
+                + ");";
+        break;
+      case "play":
+      case "pause":
+      case "toggle":
+      case "next":
+      case "restart":
+      case "close":
+        js =
+            "window.__beforetubeMediaControl&&window.__beforetubeMediaControl('"
+                + action
+                + "');";
+        break;
+      default:
+        return;
+    }
+    webView.evaluateJavascript(js, null);
+  }
+
+  // ---------------------------------------------------------------------------
   // WebView glue: local-only navigation, fullscreen video, back button.
   // ---------------------------------------------------------------------------
 
@@ -704,7 +793,12 @@ public class MainActivity extends Activity {
 
   @Override
   protected void onPause() {
-    if (webView != null) webView.onPause();
+    // Keep the WebView running while a video is active so audio and the media
+    // notification controls keep working with the app in the background or the
+    // screen off. With no active player, pause it to save battery.
+    if (webView != null && (mediaControls == null || !mediaControls.hasActiveMedia())) {
+      webView.onPause();
+    }
     super.onPause();
   }
 
@@ -712,11 +806,16 @@ public class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     if (webView != null) webView.onResume();
+    if (mediaControls != null) mediaControls.onHostResume();
   }
 
   @Override
   protected void onDestroy() {
     destroyed = true;
+    if (mediaControls != null) {
+      mediaControls.release();
+      mediaControls = null;
+    }
     if (webView != null) {
       if (root != null) root.removeView(webView);
       webView.stopLoading();

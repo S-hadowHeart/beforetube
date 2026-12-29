@@ -57,7 +57,7 @@ body:
     attributes:
       label: Environment
       description: OS, browser (and version if known), Node.js version, and whether you use a hosted site, self-hosted server, PWA, or APK.
-      placeholder: "e.g. macOS 15, Chrome 131, Node 24.11, self-hosted; or Android 15, APK 2.0.1"
+      placeholder: "e.g. macOS 15, Chrome 131, Node 24.11, self-hosted; or Android 15, APK 2.0.2"
     validations:
       required: true
   - type: textarea

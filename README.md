@@ -92,8 +92,9 @@ APK as a first-run seed.
   Verify against the published `.sha256` file. Built without Gradle; checked
   statically (signature, manifest, alignment, size) and runtime-tested on an
   Android 15 emulator (API 35, x86_64 test build of the same sources — launch,
-  on-device server, watch page, persistence, and `403 AFTER_CUTOFF`). Built-in
-  install guide: `/android` page and [docs/ANDROID.md](docs/ANDROID.md).
+  on-device server, watch page, persistence, `403 AFTER_CUTOFF`, and native
+  media controls with background/screen-off playback). Built-in install guide:
+  `/android` page and [docs/ANDROID.md](docs/ANDROID.md).
 - If you host BeforeTube somewhere public, set `PUBLIC_URL` to that origin so
   the app's install button, canonical URLs, and Open Graph tags point at it
   (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
@@ -118,7 +119,10 @@ APK as a first-run seed.
   changes shrink it into the corner miniplayer; returning to the watch page
   expands it. Custom controls: play/pause, next, seek bar with buffer, volume,
   captions, playback speed, miniplayer, theater mode, fullscreen, end-screen
-  overlay with autoplay countdown, and keyboard shortcuts.
+  overlay with autoplay countdown, and keyboard shortcuts. On the web it
+  publishes metadata and play/pause/seek/next handlers through the browser Media
+  Session API where available; the Android APK adds native system media controls
+  and background/screen-off playback.
 - **Local accounts** — register/sign in with a username and password, stored
   only on your machine. No email, no OAuth, no Google login. The signed-in
   account keeps playlists, likes, history, and subscriptions in
@@ -311,7 +315,7 @@ host/proxy headers) and `REPO_URL`.
 | `/android` | Android install landing: PWA option + APK download card, checksum link, sideload/Play Protect steps, PWA-vs-APK comparison, FAQ, JSON-LD (`SoftwareApplication`) |
 | `/privacy` | Plain-language privacy policy: no analytics/ads/tracking, what is stored locally, cookies, logs/hosting caveats, rights, contact |
 | `/manifest.webmanifest` | PWA manifest: name, colors, maskable + any icons, shortcuts, screenshots |
-| `/sw.js` | Service worker (v2.0.1): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
+| `/sw.js` | Service worker (v2.0.2): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
 | `/robots.txt` | Allows `/`, disallows `/api/` and `/download/`, points to the sitemap |
 | `/sitemap.xml` | The four public pages with `lastmod`, `changefreq`, `priority` |
 | `/llms.txt` | Markdown site guide for LLM crawlers (project summary, pages, API, install links) |
@@ -350,6 +354,21 @@ app on the phone**:
   embedded player rejects the bare `127.0.0.1` IP as a page origin. External
   links open in the system browser; fullscreen video and back navigation are
   handled.
+- `android/app/java/.../AndroidMediaControls.java` — native `MediaSession` and
+  `MediaStyle` notification built from the web player's state, with artwork,
+  seek bar, play/pause, next, and Close. It manages the playback foreground
+  service and a partial wake lock, and maps notification buttons, media-session
+  commands, and headset/Bluetooth key events back to the web player.
+- `android/app/java/.../PlaybackService.java` and `MediaActionReceiver.java` —
+  non-exported foreground service (`mediaPlayback`, reusing the media
+  notification) that keeps the process alive while a video is loaded, and a
+  non-exported receiver for the notification action buttons.
+- **Background and screen-off playback** — while a video is loaded,
+  `MainActivity` keeps the WebView's page visibility active when the Activity is
+  backgrounded and the service/wake lock keep audio playing with the screen off.
+  Pausing releases the wake lock; Close (or closing the player) stops the
+  service, cancels the notification, clears the media session, and restores
+  normal WebView visibility.
 - `android/app/cpp/native-lib.cpp` — JNI bridge (`startNode`) that sets
   `BEFORETUBE_DATA_DIR`, `HOST=127.0.0.1`, `PORT=47821`, `TMPDIR`, and calls
   `node::Start()`.
@@ -360,8 +379,10 @@ app on the phone**:
   `public/` at build time, so the APK always ships the same cutoff enforcement.
   If `data/home.json` exists at build time it is bundled as a first-run seed.
 - Package `com.beforetube.app`, minSdk 24 (Android 7.0), targetSdk 35,
-  `arm64-v8a`, release APK ≈ 25 MB. Only `INTERNET` and `ACCESS_NETWORK_STATE`
-  permissions; cleartext HTTP is allowed only to `127.0.0.1`/`localhost`.
+  `arm64-v8a`, release APK ≈ 25 MB. Permissions: `INTERNET`,
+  `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, and
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — all normal permissions with no runtime
+  prompt; cleartext HTTP is allowed only to `127.0.0.1`/`localhost`.
 - Accounts and libraries live in the app's private storage (`filesDir/data/`),
   persist across app updates, and are removed on uninstall.
 
@@ -378,7 +399,7 @@ nodejs-mobile runtime once into `.cache/`, verifies its checksum, and creates a
 release signing key at `android/keystore/release.keystore` on first build (both
 gitignored — **back up the keystore**; updates must be signed with the same key).
 See [android/README.md](android/README.md) for every environment override and
-[es/ANDROID.md](docs/ANDROID.md) for the user install guide, Play Protect
+[docs/ANDROID.md](docs/ANDROID.md) for the user install guide, Play Protect
 explanation, emulator testing, and publishing checklist (GitHub releases,
 Obtainium, IzzyOnDroid, F-Droid, Play Store constraints).
 
@@ -455,7 +476,7 @@ tests/
   site.test.js            robots, sitemap, llms, token rendering, origin/link config
 docs/
   DEPLOYMENT.md           Docker, Render, proxies, backups, env vars, troubleshooting
-  ANDROID.md              Install, verification, building, testing, publishing the APK
+  ANDROID.md              Install, media controls, verification, building, testing, publishing the APK
   LAUNCH.md               Launch kit: channel rules, ready-to-post copy, release checklist
   ci-workflow.yml         GitHub Actions CI definition (enable at .github/workflows/ci.yml)
 Dockerfile, .dockerignore, render.yaml
@@ -469,14 +490,16 @@ npm test
 ```
 
 The suite uses `node --test` with no dependencies and no network access
-(**36 tests**). It covers the strict date cutoff (Nov 29 passes, Nov 30 fails,
+(**38 tests**). It covers the strict date cutoff (Nov 29 passes, Nov 30 fails,
 missing/undated/live fail closed), ID validation, YouTube channel/search parser
 fixtures, account validation and scrypt hashing, session hash storage and
 revocation, playlist CRUD/reorder errors, likes/history/subscriptions,
 guest→account merge semantics, channel cursor rejection, player error messages
-(including error 153 loopback hints), loopback→localhost navigation redirects,
-and the SEO/crawl outputs (robots, sitemap, llms, template tokens, escaped XML,
-validated origins and links).
+(including error 153 loopback hints), media-control payload mapping for Android
+and browser MediaSession, loopback→localhost navigation redirects, release
+version consistency across package/Android/PWA/docs, and the SEO/crawl outputs
+(robots, sitemap, llms, template tokens, escaped XML, validated origins and
+links).
 
 ## Launching & discoverability
 

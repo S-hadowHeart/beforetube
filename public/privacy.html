@@ -124,6 +124,15 @@
             the app. Its SQLite database and browser storage live in the app’s private storage on
             your phone. Uninstalling the app removes them.
           </p>
+          <p>
+            While a video is loaded, the app publishes a system media notification with the video
+            title, channel, and thumbnail (fetched from YouTube’s image CDN like the in-app
+            thumbnails), keeps a foreground playback service running, and holds a partial wake lock
+            while playing so audio continues with the screen off. These use normal Android
+            permissions with no runtime prompt and send no data anywhere except the YouTube requests
+            the app already makes. Closing the player from the notification’s Close button stops the
+            service and releases the wake lock.
+          </p>
 
           <h2>3. What leaves your device</h2>
           <p>BeforeTube’s server fetches public YouTube pages and data to do its job:</p>

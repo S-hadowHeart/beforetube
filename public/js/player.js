@@ -19,6 +19,7 @@ const MUTED_KEY = 'beforetube.v2.muted';
 const RATE_KEY = 'beforetube.v2.rate';
 const CAPTION_PROBE_MS = 900;
 const PROGRESS_REPORT_MS = 5000;
+const MEDIA_REPORT_MS = 5000;
 const IDLE_MS = 2800;
 
 let ytApiPromise = null;
@@ -130,6 +131,52 @@ export function playbackErrorMessage(code) {
   return 'This video can’t be played in an embed. It may have embedding disabled or be unavailable.';
 }
 
+// Builds the JSON payload sent to the Android bridge and browser MediaSession.
+// Kept pure so the cutoff-safe state mapping can be unit-tested without a DOM.
+export function mediaControlPayload({
+  video,
+  hasNext = false,
+  ended = false,
+  playing = false,
+  buffering = false,
+  durationSeconds = 0,
+  positionSeconds = 0,
+  rate = 1,
+} = {}) {
+  if (!video || typeof video.id !== 'string' || !video.id) return null;
+  const title =
+    typeof video.title === 'string' && video.title.trim() ? video.title : 'Untitled video';
+  const author =
+    typeof video.author === 'string' && video.author.trim() ? video.author : 'Unknown channel';
+  const rawDuration = Number(durationSeconds);
+  const duration = Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 0;
+  const rawPosition = Number(positionSeconds);
+  const safePosition = Number.isFinite(rawPosition) && rawPosition > 0 ? rawPosition : 0;
+  const position =
+    ended && duration > 0
+      ? duration
+      : clamp(safePosition, 0, duration > 0 ? duration : safePosition);
+  const playbackState = ended
+    ? 'ended'
+    : playing
+      ? 'playing'
+      : buffering
+        ? 'buffering'
+        : 'paused';
+  const rawRate = Number(rate);
+  const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? rawRate : 1;
+  return {
+    videoId: video.id,
+    title,
+    author,
+    state: playbackState,
+    positionMs: Math.round(position * 1000),
+    durationMs: Math.round(duration * 1000),
+    rate: safeRate,
+    hasNext: Boolean(hasNext),
+  };
+}
+
 export function createPersistentPlayer(ctx) {
   const root = document.createElement('div');
   root.id = 'persistent-player';
@@ -225,6 +272,20 @@ export function createPersistentPlayer(ctx) {
   const fullscreenBtn = root.querySelector('#pp-fullscreen');
   const miniTitleEl = root.querySelector('#pp-mini-title');
 
+  // In the Android app, MainActivity injects BeforeTubeAndroid; it publishes a
+  // native MediaSession + MediaStyle notification. Elsewhere we fall back to
+  // the browser Media Session API so headphones and lock screens still work.
+  const nativeMedia =
+    typeof window !== 'undefined' &&
+    window.BeforeTubeAndroid &&
+    typeof window.BeforeTubeAndroid.updateMediaState === 'function'
+      ? window.BeforeTubeAndroid
+      : null;
+  const webMediaSession =
+    !nativeMedia && typeof navigator !== 'undefined' && 'mediaSession' in navigator
+      ? navigator.mediaSession
+      : null;
+
   const state = {
     current: null,
     mode: 'closed', // closed | docked | mini
@@ -260,6 +321,9 @@ export function createPersistentPlayer(ctx) {
     captionTimer: null,
     lastReportAt: 0,
     lastReportTime: 0,
+    lastMediaReportAt: 0,
+    mediaWasActive: false,
+    mediaKey: '',
     ro: null,
     creating: false,
   };
@@ -379,6 +443,165 @@ export function createPersistentPlayer(ctx) {
     captionsBtn.title = state.captionsOn ? 'Captions on (c)' : 'Captions off (c)';
   }
 
+  // -------------------------------------------------------------------------
+  // System media controls (Android notification/lock screen + browser MediaSession)
+  // -------------------------------------------------------------------------
+
+  function mediaPayload() {
+    const c = state.current;
+    if (!c || state.mode === 'closed' || state.error) return null;
+    const next = ctx.getUpNext?.() || null;
+    const hasNext = Boolean(next && next.id !== c.id);
+    const durationSeconds = state.duration || Number(c.lengthSeconds) || 0;
+    let positionSeconds = state.ended ? durationSeconds : state.currentTime || 0;
+    if (!state.ended && state.yt && state.ytReady) {
+      try {
+        const live = Number(state.yt.getCurrentTime?.());
+        if (Number.isFinite(live) && live >= 0) positionSeconds = live;
+      } catch {
+        // Keep the last polled position.
+      }
+    }
+    return mediaControlPayload({
+      video: c,
+      hasNext,
+      ended: state.ended,
+      playing: state.playing,
+      buffering: state.buffering,
+      durationSeconds,
+      positionSeconds,
+      rate: state.rate,
+    });
+  }
+
+  function publishMediaState({ force = false } = {}) {
+    if (!nativeMedia && !webMediaSession) return;
+    const now = Date.now();
+    if (!force && now - state.lastMediaReportAt < MEDIA_REPORT_MS) return;
+    const payload = mediaPayload();
+
+    if (!payload) {
+      if (!state.mediaWasActive) return;
+      state.mediaWasActive = false;
+      state.mediaKey = '';
+      state.lastMediaReportAt = now;
+      if (nativeMedia) {
+        try {
+          nativeMedia.updateMediaState(JSON.stringify({ state: 'closed' }));
+        } catch {
+          // Ignore a dead bridge during teardown.
+        }
+      }
+      if (webMediaSession) {
+        try {
+          webMediaSession.metadata = null;
+          webMediaSession.playbackState = 'none';
+        } catch {
+          // Ignore unsupported metadata.
+        }
+        try {
+          webMediaSession.setPositionState();
+        } catch {
+          // Ignore unsupported position state.
+        }
+        try {
+          webMediaSession.setActionHandler('nexttrack', null);
+        } catch {
+          // Ignore unsupported actions.
+        }
+      }
+      return;
+    }
+
+    const first = !state.mediaWasActive;
+    state.mediaWasActive = true;
+    state.lastMediaReportAt = now;
+
+    if (nativeMedia) {
+      try {
+        nativeMedia.updateMediaState(JSON.stringify(payload));
+      } catch {
+        // Ignore a dead bridge during teardown.
+      }
+    }
+
+    if (!webMediaSession) return;
+    const key = `${payload.videoId}|${payload.title}|${payload.author}`;
+    if (first || state.mediaKey !== key) {
+      state.mediaKey = key;
+      try {
+        if (typeof MediaMetadata === 'function') {
+          webMediaSession.metadata = new MediaMetadata({
+            title: payload.title,
+            artist: payload.author,
+            album: 'BeforeTube',
+            artwork: [
+              {
+                src: `https://i.ytimg.com/vi/${encodeURIComponent(payload.videoId)}/hqdefault.jpg`,
+                sizes: '480x360',
+                type: 'image/jpeg',
+              },
+            ],
+          });
+        }
+      } catch {
+        // Ignore unsupported metadata.
+      }
+    }
+    try {
+      webMediaSession.playbackState =
+        payload.state === 'playing' || payload.state === 'buffering' ? 'playing' : 'paused';
+    } catch {
+      // Ignore unsupported playback state.
+    }
+    try {
+      if (payload.durationMs > 0) {
+        const duration = payload.durationMs / 1000;
+        const position = clamp(payload.positionMs / 1000, 0, duration);
+        webMediaSession.setPositionState({
+          duration,
+          playbackRate: payload.rate > 0 ? payload.rate : 1,
+          position,
+        });
+      } else {
+        webMediaSession.setPositionState();
+      }
+    } catch {
+      // Ignore unsupported position state.
+    }
+    try {
+      webMediaSession.setActionHandler('nexttrack', payload.hasNext ? () => playNext() : null);
+    } catch {
+      // Ignore unsupported actions.
+    }
+  }
+
+  function installWebMediaHandlers() {
+    if (!webMediaSession) return;
+    const set = (action, handler) => {
+      try {
+        webMediaSession.setActionHandler(action, handler);
+      } catch {
+        // Browsers support different subsets of actions.
+      }
+    };
+    set('play', () => playMedia());
+    set('pause', () => pauseMedia());
+    set('seekto', (details) => {
+      const seconds = Number(details?.seekTime);
+      if (Number.isFinite(seconds)) seekTo(seconds);
+    });
+    set('seekbackward', (details) => {
+      const offset = Number(details?.seekOffset);
+      seekBy(-(Number.isFinite(offset) && offset > 0 ? offset : 10));
+    });
+    set('seekforward', (details) => {
+      const offset = Number(details?.seekOffset);
+      seekBy(Number.isFinite(offset) && offset > 0 ? offset : 10);
+    });
+    set('nexttrack', () => playNext());
+  }
+
   function updateUi() {
     const c = state.current;
     root.classList.toggle('pp--playing', state.playing);
@@ -475,6 +698,7 @@ export function createPersistentPlayer(ctx) {
         </a>
       </div>`;
     updateUi();
+    publishMediaState({ force: true });
   }
 
   function clearError() {
@@ -581,7 +805,10 @@ export function createPersistentPlayer(ctx) {
       const frac = Number(yt.getVideoLoadedFraction?.());
       if (Number.isFinite(frac)) state.buffered = clamp(frac, 0, 1);
       updateProgressDom();
-      if (state.playing) reportProgress(false);
+      if (state.playing) {
+        reportProgress(false);
+        publishMediaState();
+      }
     } catch {
       // Player may be mid-transition.
     }
@@ -636,6 +863,7 @@ export function createPersistentPlayer(ctx) {
         showControls();
         reportProgress(false);
         updateUi();
+        publishMediaState({ force: true });
         break;
       case YT.PlayerState.PAUSED:
         state.playing = false;
@@ -645,12 +873,14 @@ export function createPersistentPlayer(ctx) {
         reportProgress(true);
         showControls();
         updateUi();
+        publishMediaState({ force: true });
         break;
       case YT.PlayerState.BUFFERING:
         state.buffering = true;
         loadingEl.hidden = true;
         bufferEl.hidden = false;
         updateUi();
+        publishMediaState({ force: true });
         break;
       case YT.PlayerState.ENDED:
         state.playing = false;
@@ -665,6 +895,7 @@ export function createPersistentPlayer(ctx) {
         showControls();
         updateUi();
         renderEndOverlay();
+        publishMediaState({ force: true });
         break;
       case YT.PlayerState.CUED:
         loadingEl.hidden = true;
@@ -817,6 +1048,7 @@ export function createPersistentPlayer(ctx) {
     }
     updateProgressDom();
     updateUi();
+    publishMediaState({ force: true });
   }
 
   // -------------------------------------------------------------------------
@@ -830,6 +1062,28 @@ export function createPersistentPlayer(ctx) {
     } catch {
       // Ignore transient API errors.
     }
+  }
+
+  function playMedia() {
+    if (!state.current || state.mode === 'closed' || state.error) return;
+    if (!state.ytReady) {
+      state.pendingPlay = true;
+      return;
+    }
+    ifReady((yt) => {
+      if (state.ended) {
+        replay();
+        return;
+      }
+      if (!state.playing) yt.playVideo();
+    });
+  }
+
+  function pauseMedia() {
+    if (!state.current || state.mode === 'closed' || state.error) return;
+    ifReady((yt) => {
+      yt.pauseVideo();
+    });
   }
 
   function togglePlay() {
@@ -868,6 +1122,7 @@ export function createPersistentPlayer(ctx) {
       updateProgressDom();
       updateUi();
       showControls();
+      publishMediaState({ force: true });
     });
   }
 
@@ -930,6 +1185,7 @@ export function createPersistentPlayer(ctx) {
     updateUi();
     showControls();
     if (announce) showToast(`Playback speed ${next}×`);
+    publishMediaState({ force: true });
   }
 
   function adjustSpeed(direction) {
@@ -1047,6 +1303,7 @@ export function createPersistentPlayer(ctx) {
     document.body.classList.add('player-closed');
     ctx.onTheaterChange?.(false);
     ctx.onClosed?.();
+    publishMediaState({ force: true });
   }
 
   function expand() {
@@ -1081,6 +1338,7 @@ export function createPersistentPlayer(ctx) {
       yt.playVideo();
       updateUi();
       showControls();
+      publishMediaState({ force: true });
     });
   }
 
@@ -1236,6 +1494,7 @@ export function createPersistentPlayer(ctx) {
       setMode('docked');
     }
     updateUi();
+    publishMediaState({ force: true });
   }
 
   // -------------------------------------------------------------------------
@@ -1423,6 +1682,25 @@ export function createPersistentPlayer(ctx) {
     }
   });
 
+  function handleNativeMediaAction(action, value) {
+    if (!state.current || state.mode === 'closed') return;
+    if (action === 'play') playMedia();
+    else if (action === 'pause') pauseMedia();
+    else if (action === 'toggle') togglePlay();
+    else if (action === 'next') playNext();
+    else if (action === 'restart') {
+      if (state.ended) replay();
+      else seekTo(0);
+    } else if (action === 'seek' && Number.isFinite(Number(value))) {
+      seekTo(Number(value) / 1000);
+    } else if (action === 'seekBy' && Number.isFinite(Number(value))) {
+      seekBy(Number(value) / 1000);
+    } else if (action === 'close') closePlayer();
+  }
+
+  window.__beforetubeMediaControl = handleNativeMediaAction;
+  installWebMediaHandlers();
+
   // Initialize visible control values once.
   volumeEl.value = String(Math.round(state.volume));
   root.classList.add('pp--paused');
@@ -1443,6 +1721,7 @@ export function createPersistentPlayer(ctx) {
     refreshUpNext() {
       updateNextButton();
       if (state.ended) renderEndOverlay();
+      publishMediaState({ force: true });
     },
     refreshEndOverlay() {
       if (state.ended) renderEndOverlay();

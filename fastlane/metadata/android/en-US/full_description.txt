@@ -13,6 +13,11 @@ VIDEO SURFACES
 • Watch page: the YouTube player only mounts after the date is verified. Shows channel, verified publish date, views, description, Like / Save / Share, and related pre-cutoff videos.
 • Channel & search pages, custom playlists with reordering, Watch later, Liked videos, History with resume position, and Subscriptions.
 
+MEDIA CONTROLS
+• Notification, lock-screen, headset and Bluetooth controls: play, pause, next, seek, and Close.
+• Background and screen-off playback while a video is loaded.
+• Pause releases the wake lock; Close from the notification stops playback and clears the controls.
+
 OPEN SOURCE
 BeforeTube is free software under the MIT License. The app is built from the exact same zero-dependency web app and server that you can self-host or install as a PWA. Source code, build instructions, and the full privacy policy are linked inside the app.
 

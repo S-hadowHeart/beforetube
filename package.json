@@ -1,6 +1,6 @@
 {
   "name": "beforetube",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "An open-source YouTube-style archive that only shows videos verified as published before November 30, 2022. Zero npm dependencies, installable PWA, and a self-contained Android app.",
   "license": "MIT",

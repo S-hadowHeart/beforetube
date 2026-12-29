@@ -26,13 +26,14 @@ repo, picking the domain, pushing, posting, and submitting to directories.
 - [Measuring without tracking users](#measuring-without-tracking-users)
 - [What the repository already does vs. what only you can do](#what-the-repository-already-does-vs-what-only-you-can-do)
 
-> **Published status (2.0.1):** The repository is live at
+> **Published status (2.0.2):** The repository is live at
 > <https://github.com/S-hadowHeart/beforetube> (`main` + `gh-pages`), release
-> [`v2.0.1`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1)
-> carries the signed arm64 APK and checksum (the embed-playback fix that
-> supersedes `v2.0.0`), and the static overview is at
+> [`v2.0.2`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2)
+> carries the signed arm64 APK and checksum with native media controls and
+> background/screen-off playback (superseding `v2.0.1`, the embed-playback fix,
+> and `v2.0.0`), and the static overview is at
 > <https://s-hadowheart.github.io/beforetube/>. Repository creation, repo
-> configuration, Pages, and the first release are **done**. The sections below
+> configuration, Pages, and releases are **done**. The sections below
 > remain as the reference for forks and future releases; what is still left for
 > the maintainer is listed under
 > [What the repository already does vs. what only you can do](#what-the-repository-already-does-vs-what-only-you-can-do).
@@ -109,20 +110,21 @@ cat dist/beforetube-android.apk.sha256
 
 - [x] The checksum in `dist/beforetube-android.apk.sha256` matches the
       checksum route on the site and the docs:
-      `b0f49932fddd94a0e5dda5a31800ca4ff95644bef42b85dcedf960298563d6ad`
-      (v2.0.1 release APK, 26,276,936 bytes; cert SHA-256
+      `ede569fb97e66f5a8fd2e43442aff232d581ef0b5e05121d6b14c75f70bbbd45`
+      (v2.0.2 release APK, 26,293,707 bytes; cert SHA-256
       `b0eaff5c…dd14e`).
-- [x] Tag `v2.0.1` and create the GitHub Release — published at
-      <https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1> with
+- [x] Tag `v2.0.2` and create the GitHub Release — published at
+      <https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2> with
       notes and the APK + `.sha256` assets (GitHub marks it **Latest**).
-      `v2.0.0` remains available for history but is superseded: its WebView
-      used `127.0.0.1` as the page origin, which can trigger YouTube embed
-      error 153.
+      `v2.0.1` (embed playback fix; checksum `b0f49932…63d6ad`,
+      26,276,936 bytes) and `v2.0.0` remain available for history but are
+      superseded. v2.0.2 adds notification/lock-screen/headset/Bluetooth media
+      controls and background/screen-off playback.
 - [x] The Release page shows the APK as a downloadable asset; both assets
       download from `/releases/latest/download/…`. A self-hosted server without
       `dist/` redirects `/download/beforetube-android.apk` to
       `${REPO_URL}/releases/latest`.
-- [x] `npm test` is green on the tagged commit (36/36 locally; CI workflow in
+- [x] `npm test` is green on the tagged commit (38/38 locally; CI workflow in
       `docs/ci-workflow.yml` is still to be enabled, see item 6 above).
 - [ ] Verifying the downloaded APK on a second machine gives the same SHA-256
       (verified from the public release URL here against local `dist/`), and
@@ -194,7 +196,12 @@ First comment:
 > - Self-contained Android APK built **without Gradle or Android Studio**:
 >   a WebView Activity, a JNI call into a bundled nodejs-mobile Node 24
 >   runtime, and the same server/web app extracted from assets. It runs on
->   127.0.0.1 on the phone, so no hosting is needed. ~25 MB, arm64.
+>   127.0.0.1 on the phone, so no hosting is needed. ~25 MB, arm64. The
+>   Android shell also publishes a native MediaSession + MediaStyle
+>   notification, keeps a mediaPlayback foreground service and wake lock
+>   while a video is loaded, and keeps playing with the app backgrounded or
+>   the screen off; notification, lock-screen, headset and Bluetooth controls
+>   cover play/pause, next, seek and Close.
 > - Dockerfile + Render blueprint; accounts/library stay in a local SQLite
 >   file (no external services, no tracking).
 >
@@ -247,10 +254,13 @@ this is not news.
 > **BeforeTube – an open-source, self-contained Android app with a YouTube-style archive frozen before Nov 30, 2022**
 >
 > The APK bundles its own Node.js server and web app and runs entirely on the
-> phone on 127.0.0.1 — no account, no hosting, no ads/trackers, only the
-> INTERNET permission (plus network state) and no third-party SDKs. ~25 MB,
-> arm64, Android 7.0+. Accounts and your library stay in the app's private
-> storage.
+> phone on 127.0.0.1 — no account, no hosting, no ads/trackers, no third-party
+> SDKs. It only asks for normal permissions (network access, wake lock, and a
+> media-playback foreground service), so there are no runtime permission
+> prompts. ~25 MB, arm64, Android 7.0+. Native media controls work from the
+> notification shade, lock screen, headset and Bluetooth, and playback keeps
+> going with the app backgrounded or the screen off. Accounts and your library
+> stay in the app's private storage.
 >
 > It's not on Play; it's on GitHub Releases (and PWA install works from the
 > site with no sideload warnings). Play Protect will show the usual
@@ -367,7 +377,7 @@ does not mirror content.
 | Day −3 | Deploy HTTPS instance, set `PUBLIC_URL`, verify `/robots.txt`, `/sitemap.xml`, `/llms.txt` | you |
 | Day −3 | Run `node scripts/configure-repo.mjs <owner>/beforetube`, rebuild APK, commit, push | you |
 | Day −2 | Submit sitemaps to Google/Bing; check repo in incognito | you |
-| Day −1 | Tag `v2.0.1`, attach APK + `.sha256`, set social preview and topics | you |
+| Day −1 | Tag `v2.0.2`, attach APK + `.sha256`, set social preview and topics | you |
 | Day 0 morning | Post to the smallest fitting community first; fix any issues it finds | you |
 | Day 0 afternoon | Show HN (only when you can monitor comments for several hours) | you |
 | Day +2 | Reddit posts (one subreddit at a time) | you |
@@ -404,15 +414,16 @@ If you want numbers:
   <https://s-hadowheart.github.io/beforetube/>
 - Public repository <https://github.com/S-hadowHeart/beforetube> with
   description, topics, homepage, MIT license, and release
-  [`v2.0.1`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.1)
-  (signed arm64 APK + checksum, verified against local `dist/`; `v2.0.0`
-  remains as the initial release)
+  [`v2.0.2`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2)
+  (signed arm64 APK + checksum, verified against local `dist/`; `v2.0.1`
+  embed fix and `v2.0.0` remain as earlier releases)
 - `/about`, `/android`, `/privacy` pages with canonical/OG/JSON-LD metadata
 - `robots.txt`, `sitemap.xml`, `llms.txt`, PWA manifest and service worker
 - Self-host assets: Dockerfile, `.dockerignore`, `render.yaml`, deployment
   guide
 - Android app: Gradle-free build, signed release APK + checksum, in-app
-  install page, fastlane metadata, verified on an Android 15 emulator
+  install page, fastlane metadata, native media controls + background and
+  screen-off playback, verified on an Android 15 emulator
 - This launch kit
 
 **Only you can do (needs your accounts and choices):**
