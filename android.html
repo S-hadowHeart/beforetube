@@ -6,7 +6,7 @@
     <title>BeforeTube for Android — self-contained APK and PWA install</title>
     <meta
       name="description"
-      content="Install BeforeTube on Android: use the installable web app (no APK, no unknown-source warnings) or download the self-contained APK that bundles its own Node.js server."
+      content="Install BeforeTube on Android: use the installable web app (no APK, no unknown-source warnings) or download the self-contained APK that bundles its own Node.js server and updates itself in-app."
     />
     <meta name="theme-color" content="#0a0a0c" />
     <meta name="color-scheme" content="dark" />
@@ -40,7 +40,7 @@
             "name": "BeforeTube for Android",
             "operatingSystem": "Android",
             "applicationCategory": "EntertainmentApplication",
-            "softwareVersion": "2.0.2",
+            "softwareVersion": "2.0.3",
             "isAccessibleForFree": true,
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "license": "https://opensource.org/license/mit",
@@ -54,7 +54,8 @@
               "Playlists, likes, watch later, history, subscriptions",
               "Local accounts stored on the device",
               "Notification, lock-screen, headset and Bluetooth media controls",
-              "Background and screen-off playback"
+              "Background and screen-off playback",
+              "In-app updates that download inside the app, verify the SHA-256 checksum and open Android's installer"
             ]
           },
           {
@@ -98,6 +99,14 @@
                   "@type": "Answer",
                   "text": "No. The APK bundles its own Node.js runtime and BeforeTube server, which runs on 127.0.0.1 on the phone. Accounts and libraries are stored in the app's private storage. Internet access is only needed to fetch metadata and stream videos from YouTube."
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "How do in-app updates work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BeforeTube checks the official GitHub Releases feed about every 12 hours, or whenever you tap Update app. When a newer release exists, the app downloads the APK itself, verifies the published SHA-256 checksum, and hands the verified file to Android's installer. Android always asks you to confirm the install once, and the first in-app update asks you to allow 'Install unknown apps' for BeforeTube. Updates keep the same signing key, so accounts, playlists and history stay on the phone; a sideloaded app cannot install silently without the system confirmation."
+                }
               }
             ]
           }
@@ -138,7 +147,8 @@
               There are two ways to run BeforeTube on Android. The
               <strong>installable web app</strong> adds no APK and never triggers Android’s
               unknown-source warnings. The <strong>self-contained APK</strong> bundles its own
-              Node.js server, so it runs without any hosting at all.
+              Node.js server, so it runs without any hosting at all — and updates itself from inside
+              the app.
             </p>
             <div class="btn-row">
               <a class="btn btn--primary btn--big" href="#pwa">Install as a web app</a>
@@ -233,8 +243,9 @@
                 A real APK that carries its own Node.js runtime and the BeforeTube server inside the
                 app. On launch it starts a private server on <code>127.0.0.1</code>, loads it from
                 <code>localhost</code> in a full-screen WebView, and needs no hosting, account, or
-                developer machine. Your library is
-                stored on the phone.
+                developer machine. When a newer release is published, the app downloads it, checks
+                its SHA-256 checksum and hands it to Android’s installer — no browser or file manager
+                needed. Your library is stored on the phone.
               </p>
               <div class="btn-row">
                 <a class="btn btn--primary btn--big" href="https://github.com/S-hadowHeart/beforetube/releases/latest/download/beforetube-android.apk">
@@ -250,7 +261,7 @@
             <div class="download-meta">
               <div class="meta-chip">
                 <small>Version</small>
-                <strong>2.0.2</strong>
+                <strong>2.0.3</strong>
               </div>
               <div class="meta-chip">
                 <small>License</small>
@@ -266,8 +277,13 @@
               </div>
               <div class="meta-chip meta-chip--wide">
                 <small>What’s inside</small>
-                <strong>Node.js 24 runtime · BeforeTube server · WebView shell</strong>
+                <strong>Node.js 24 runtime · BeforeTube server · WebView shell · In-app updater</strong>
               </div>
+            </div>
+            <div class="in-app-update" id="in-app-update" hidden>
+              <div class="eyebrow">IN-APP UPDATE</div>
+              <h2>Update BeforeTube from inside the app</h2>
+              <div class="app-update" id="in-app-update-body"></div>
             </div>
           </div>
 
@@ -337,13 +353,18 @@
             <div class="callout" style="margin-top: 12px">
               <span class="callout__icon" aria-hidden="true">i</span>
               <div>
-                <strong>Updates and your library.</strong> To update the APK, install a newer release
-                over the old one. It upgrades in place as long as it is signed with the same key, and
-                your accounts and library are kept. Because the APK is not distributed through a store,
-                it won’t update by itself — watch the repository’s Releases page, or use
-                <a href="https://obtainium.imranr.dev/">Obtainium</a> to track releases. Keep your own
-                library backed up if you switch signing keys: Android requires uninstalling first,
-                which erases app data.
+                <strong>Updates and your library.</strong> Once BeforeTube 2.0.3 or newer is
+                installed, the app updates itself from inside: tap <strong>Update app</strong> in the
+                menu (or the version button in the sidebar) and it checks GitHub Releases, downloads
+                the APK in the background, verifies the published SHA-256 checksum and opens Android’s
+                installer. Android still asks you to confirm the install once — a sideloaded app
+                cannot install silently — and the first in-app update asks you to allow
+                <strong>Install unknown apps</strong> for BeforeTube. Updates are signed with the same
+                key, so accounts, playlists and history stay on the phone. You can also install any
+                newer release manually over the old one, or track releases with
+                <a href="https://obtainium.imranr.dev/">Obtainium</a>. Keep your own library backed up
+                if you switch signing keys: Android requires uninstalling first, which erases app
+                data.
               </div>
             </div>
             <div class="proof">
@@ -370,6 +391,7 @@
                   <li>On-device accounts, playlists and sessions survived a force-stop relaunch</li>
                   <li>Watch page played through YouTube’s embed</li>
                   <li>Notification controls and the system media session worked (play, pause, next, seek, Close); background and screen-off playback continued</li>
+                  <li>An in-app update downloaded the next release inside the app, verified its SHA-256 checksum, opened Android’s installer once, and kept accounts and the library after upgrading in place</li>
                   <li>Videos published on or after Nov 30, 2022 were rejected with <code>403</code></li>
                 </ul>
                 <div class="btn-row">
@@ -453,6 +475,19 @@
               </p>
             </details>
             <details>
+              <summary>How do in-app updates work?</summary>
+              <p>
+                BeforeTube checks the official GitHub Releases feed about every 12 hours, or whenever
+                you tap <strong>Update app</strong>. When a newer release exists, the app downloads the
+                APK itself, verifies the published SHA-256 checksum, and hands the verified file to
+                Android’s installer. Android always asks you to confirm the install once, and the first
+                in-app update asks you to allow <strong>Install unknown apps</strong> for BeforeTube
+                in system settings. Updates keep the same signing key, so accounts, playlists and
+                history stay on the phone. A sideloaded app cannot install silently — the system
+                confirmation is the one step Android requires.
+              </p>
+            </details>
+            <details>
               <summary>Which Android versions and phones are supported?</summary>
               <p>
                 Android 7.0 (API 24) and newer on 64-bit ARM phones (<code>arm64-v8a</code>). That
@@ -466,7 +501,8 @@
                 BeforeTube reads YouTube’s public web endpoints, so YouTube-side changes can break
                 search or metadata fetching until the project ships a fix. The PWA picks up web fixes
                 on the next load; the APK bundles its own server, so it needs a newer release to get
-                fixes. The cutoff check itself always fails closed: anything unverifiable is blocked.
+                fixes — install it with the in-app updater (or manually) and your library stays put.
+                The cutoff check itself always fails closed: anything unverifiable is blocked.
               </p>
             </details>
             <details>

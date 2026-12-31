@@ -133,6 +133,16 @@
             the app already makes. Closing the player from the notification’s Close button stops the
             service and releases the wake lock.
           </p>
+          <p>
+            The in-app updater contacts GitHub’s public Releases API (<code>api.github.com</code>)
+            about every 12 hours, or when you tap <strong>Update app</strong>, to look for a newer
+            version. If one exists, it downloads the APK and its published SHA-256 checksum from
+            <code>github.com</code> and verifies the hash. Those requests necessarily share your IP
+            address and a BeforeTube user-agent with GitHub under GitHub’s privacy statement; no
+            account, library, or usage data is sent. The <code>REQUEST_INSTALL_PACKAGES</code>
+            permission lets the app hand a verified update to Android’s own package installer —
+            Android still asks you to confirm each install, and nothing else is installed.
+          </p>
 
           <h2>3. What leaves your device</h2>
           <p>BeforeTube’s server fetches public YouTube pages and data to do its job:</p>

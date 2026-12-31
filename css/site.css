@@ -1070,6 +1070,258 @@ pre code {
   }
 }
 
+/* In-app APK update card (only rendered inside the Android app on /android) */
+
+.in-app-update {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid rgba(255, 77, 94, 0.28);
+  border-radius: 18px;
+  background: rgba(255, 77, 94, 0.06);
+}
+
+.in-app-update h2 {
+  margin: 8px 0 14px;
+  color: #fff;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+.app-update {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app-update__versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.app-update__versions > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.app-update__versions small {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.app-update__versions strong {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.app-update__status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-update__working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #e5e5ee;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.app-update__working .icon {
+  flex-shrink: 0;
+  color: var(--accent-soft);
+}
+
+.app-update__spinner {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accent-soft);
+  border-radius: 50%;
+  animation: app-update-spin 0.8s linear infinite;
+}
+
+@keyframes app-update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app-update__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.app-update__notice > .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.app-update__notice strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #fff;
+  font-size: 13.5px;
+}
+
+.app-update__notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.app-update__notice--ready {
+  border-color: rgba(255, 77, 94, 0.28);
+  background: rgba(255, 77, 94, 0.08);
+}
+
+.app-update__notice--ready > .icon {
+  color: var(--accent-soft);
+}
+
+.app-update__notice--ok {
+  border-color: rgba(134, 227, 173, 0.26);
+  background: rgba(134, 227, 173, 0.07);
+}
+
+.app-update__notice--ok > .icon {
+  color: var(--green);
+}
+
+.app-update__notice--warn {
+  border-color: rgba(255, 207, 138, 0.26);
+  background: rgba(255, 207, 138, 0.07);
+}
+
+.app-update__notice--warn > .icon {
+  color: var(--amber);
+}
+
+.app-update__notice--error {
+  border-color: rgba(255, 77, 94, 0.32);
+  background: rgba(255, 77, 94, 0.11);
+}
+
+.app-update__notice--error > .icon {
+  color: #ffb3bb;
+}
+
+.app-update__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.app-update__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.app-update__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.app-update__bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+  transition: width 0.2s linear;
+}
+
+.app-update__progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.app-update__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-update__actions .btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.app-update__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--accent-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-update__link:hover {
+  text-decoration: underline;
+}
+
+.app-update__note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.app-update__note .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-update__spinner {
+    animation-duration: 2.4s;
+  }
+
+  .app-update__bar > span {
+    transition: none;
+  }
+}
+
 /* Extra styles for the GitHub Pages static overview (appended to site.css). */
 
 .pages-note {
