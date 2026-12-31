@@ -45,6 +45,16 @@ import {
 import { createWatchPage } from './watch.js';
 import { createPersistentPlayer } from './player.js';
 import { createChannelPage } from './channel.js';
+import {
+  isAndroidApp,
+  hasNativeUpdater,
+  createAndroidUpdater,
+  appUpdateBodyHtml,
+  appUpdateModalHtml,
+  patchAppUpdateProgress,
+  runUpdateAction,
+  shouldNotifyUpdate,
+} from './android-update.js';
 
 const FALLBACK_CATEGORIES = [
   { id: 'music', name: 'Music', icon: 'music' },
@@ -130,10 +140,11 @@ const toastRoot = $('toast-root');
 const accountRoot = $('topbar-account');
 const modalRoot = $('modal-root');
 const installBtn = $('install-btn');
-const IS_ANDROID_APP = / BeforeTubeAndroid\//.test(navigator.userAgent || '');
+const IS_ANDROID_APP = isAndroidApp();
 
 let deferredInstallPrompt = null;
 let serviceWorkerRegistration = null;
+let appUpdater = null;
 
 const state = {
   config: {
@@ -153,6 +164,7 @@ const state = {
   menuOpen: false,
   modal: null,
   surpriseBusy: false,
+  appUpdate: null,
 };
 
 let searchSeq = 0;
@@ -1061,8 +1073,19 @@ function userAvatarHtml(user, size = 30) {
   return `<span class="user-avatar" style="--ua-size:${Number(size) || 30}px">${esc(initialOf(name))}</span>`;
 }
 
+function appUpdateMenuHtml() {
+  if (!IS_ANDROID_APP || !hasNativeUpdater()) return '';
+  const u = state.appUpdate;
+  const badge =
+    u?.updateAvailable && u.latestVersion
+      ? `<span class="menu-badge">v${esc(u.latestVersion)}</span>`
+      : '';
+  return `<button class="menu-item" type="button" role="menuitem" data-action="open-app-update">${icon('refresh', 17)}<span>Update app</span>${badge}</button>`;
+}
+
 function accountMenuHtml() {
   const u = state.user;
+  const updateItem = appUpdateMenuHtml();
   if (u) {
     return `
     <div class="account-menu" role="menu" aria-label="Account menu">
@@ -1079,6 +1102,7 @@ function accountMenuHtml() {
       <a class="menu-item" role="menuitem" href="#/library/history">${icon('history', 17)}<span>History</span></a>
       <a class="menu-item" role="menuitem" href="#/library/subscriptions">${icon('bell', 17)}<span>Subscriptions</span></a>
       <div class="account-menu__sep" role="separator"></div>
+      ${updateItem}
       <button class="menu-item menu-item--danger" type="button" role="menuitem" data-action="logout">${icon('logOut', 17)}<span>Sign out</span></button>
     </div>`;
   }
@@ -1094,6 +1118,11 @@ function accountMenuHtml() {
     <button class="menu-item menu-item--primary" type="button" role="menuitem" data-action="open-auth" data-mode="signin">${icon('user', 17)}<span>Sign in</span></button>
     <button class="menu-item" type="button" role="menuitem" data-action="open-auth" data-mode="register">${icon('userPlus', 17)}<span>Create a local account</span></button>
     <div class="account-menu__note">${icon('info', 13)} Guest saves merge into your account when you sign in.</div>
+    ${
+      updateItem
+        ? `<div class="account-menu__sep" role="separator"></div>${updateItem}`
+        : ''
+    }
   </div>`;
 }
 
@@ -1282,6 +1311,8 @@ function renderModal({ focus = '' } = {}) {
     html = helpModalHtml();
   } else if (m.type === 'install') {
     html = installModalHtml({ platform: m.platform, secure: m.secure });
+  } else if (m.type === 'app-update') {
+    html = appUpdateModalHtml(state.appUpdate || {});
   }
   modalRoot.innerHTML = html;
   const target =
@@ -1344,6 +1375,101 @@ function openHelpModal() {
   closeAccountMenu();
   state.modal = { type: 'help' };
   renderModal();
+}
+
+// In-app APK update (Android app only) ---------------------------------------
+
+function sidebarUpdateHtml() {
+  if (!IS_ANDROID_APP || !hasNativeUpdater()) return '';
+  const u = state.appUpdate || {};
+  const version = u.currentVersion ? `v${u.currentVersion}` : '';
+  if (u.updateAvailable && u.latestVersion) {
+    const downloading = u.state === 'downloading';
+    const detail = downloading
+      ? `<small data-update-sidebar-progress>Downloading ${u.progress || 0}%…</small>`
+      : `<small>In-app update · keeps your library</small>`;
+    return `<button class="side-install side-update side-update--ready" type="button" data-action="open-app-update">
+      ${icon('download', 16)}<span><strong>${downloading ? `Updating to v${esc(u.latestVersion)}` : `Update to v${esc(u.latestVersion)}`}</strong>${detail}</span>
+    </button>`;
+  }
+  return `<button class="side-install side-update" type="button" data-action="open-app-update">
+    ${icon('refresh', 16)}<span><strong>BeforeTube${version ? ` ${esc(version)}` : ''}</strong><small>${u.state === 'checking' ? 'Checking for updates…' : 'Check for app updates'}</small></span>
+  </button>`;
+}
+
+function openAppUpdateModal() {
+  if (!IS_ANDROID_APP || !appUpdater) {
+    toast('In-app updates are available in the Android app', 'smartphone');
+    return;
+  }
+  closeAccountMenu();
+  closeSidebar();
+  state.modal = { type: 'app-update' };
+  renderModal();
+  appUpdater.sync();
+  const current = state.appUpdate || {};
+  if (current.state === 'idle' || current.state === 'error') appUpdater.check();
+}
+
+function refreshAppUpdateChrome() {
+  if (!IS_ANDROID_APP) return;
+  updateSidebar();
+  updateAccountUi();
+}
+
+function applyAppUpdate(next, prev) {
+  state.appUpdate = next;
+  const chromeChanged =
+    !prev ||
+    prev.state !== next.state ||
+    prev.updateAvailable !== next.updateAvailable ||
+    prev.latestVersion !== next.latestVersion ||
+    prev.currentVersion !== next.currentVersion;
+  if (chromeChanged) refreshAppUpdateChrome();
+  if (next.state === 'downloading') {
+    const sideProgress = document.querySelector('[data-update-sidebar-progress]');
+    if (sideProgress) sideProgress.textContent = `Downloading ${next.progress}%…`;
+  }
+  if (state.modal?.type !== 'app-update') return;
+  const body = document.getElementById('app-update-body');
+  if (!body) return;
+  const bodyChanged =
+    !prev ||
+    prev.state !== next.state ||
+    prev.message !== next.message ||
+    prev.updateAvailable !== next.updateAvailable ||
+    prev.latestVersion !== next.latestVersion ||
+    prev.currentVersion !== next.currentVersion ||
+    prev.canInstall !== next.canInstall ||
+    prev.releaseUrl !== next.releaseUrl;
+  if (bodyChanged) body.innerHTML = appUpdateBodyHtml(next);
+  else if (next.state === 'downloading') patchAppUpdateProgress(body, next);
+}
+
+function handleAppUpdateTransition(next, prev) {
+  if (!prev || prev.state === next.state) return;
+  if (next.state === 'available' && prev.state === 'checking') {
+    if (shouldNotifyUpdate(next.latestVersion)) {
+      toast(`BeforeTube ${next.latestVersion} is available — tap Update app`, 'download');
+    }
+  } else if (next.state === 'confirming') {
+    toast('Confirm the update in Android’s installer', 'smartphone');
+  } else if (next.state === 'installed') {
+    toast('BeforeTube updated — reopen the app', 'check');
+  }
+}
+
+function setupAndroidUpdater() {
+  if (!IS_ANDROID_APP || !hasNativeUpdater()) return;
+  appUpdater = createAndroidUpdater({
+    onUpdate: applyAppUpdate,
+    onTransition: handleAppUpdateTransition,
+  });
+  if (!appUpdater.setup()) {
+    appUpdater = null;
+    return;
+  }
+  appUpdater.autoCheck();
 }
 
 // Sidebar -------------------------------------------------------------------
@@ -1429,6 +1555,7 @@ function sidebarHtml() {
       ${sidebarLinkHtml({ href: '#/about', iconName: 'info', label: 'About the cutoff', active: r.name === 'about' })}
     </div>
     <div class="side-foot">
+      ${sidebarUpdateHtml()}
       ${
         canOfferInstall()
           ? `<button class="side-install" type="button" data-action="install-app">${icon('download', 16)}<span><strong>Install app</strong><small>Full-screen, works offline</small></span></button>`
@@ -2787,6 +2914,9 @@ function handleAction(action, el) {
     case 'open-help':
       openHelpModal();
       return true;
+    case 'open-app-update':
+      openAppUpdateModal();
+      return true;
     case 'install-app':
       void promptInstall();
       return true;
@@ -2849,6 +2979,14 @@ function bindEvents() {
     const target = event.target instanceof Element ? event.target : null;
     if (state.menuOpen && !(target && target.closest('.account'))) {
       closeAccountMenu();
+    }
+    const updateActionEl = target?.closest('[data-update-action]');
+    if (
+      updateActionEl &&
+      runUpdateAction(appUpdater, updateActionEl.dataset.updateAction)
+    ) {
+      event.preventDefault();
+      return;
     }
     const actionEl = target?.closest('[data-action]');
     if (actionEl && handleAction(actionEl.dataset.action, actionEl)) return;
@@ -3014,6 +3152,7 @@ async function init() {
   updateAccountUi();
   syncSearchInput();
   bindEvents();
+  setupAndroidUpdater();
   if (!location.hash) {
     history.replaceState(null, '', '#/');
   }

@@ -18,11 +18,18 @@ MEDIA CONTROLS
 • Background and screen-off playback while a video is loaded.
 • Pause releases the wake lock; Close from the notification stops playback and clears the controls.
 
+IN-APP UPDATES
+• Checks the official GitHub Releases feed about every 12 hours, or whenever you tap Update app.
+• Downloads the newer signed APK inside the app, verifies its published SHA-256 checksum, then opens Android’s own installer — no browser or file manager needed.
+• Android always asks you to confirm the install once, and the first in-app update asks you to allow “Install unknown apps” for BeforeTube.
+• Accounts, playlists and history stay on the phone; updates use the same signing key.
+
 OPEN SOURCE
 BeforeTube is free software under the MIT License. The app is built from the exact same zero-dependency web app and server that you can self-host or install as a PWA. Source code, build instructions, and the full privacy policy are linked inside the app.
 
 NOTES
 • Requires Android 7.0 or newer (arm64 devices).
+• In-app updates need an internet connection to reach GitHub Releases.
 • Playback uses YouTube’s official IFrame embed; videos still need an internet connection.
 • The archive checks publish dates; titles, view counts, and thumbnails reflect YouTube today.
 • Not affiliated with YouTube or Google.

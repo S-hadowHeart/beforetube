@@ -26,13 +26,14 @@ repo, picking the domain, pushing, posting, and submitting to directories.
 - [Measuring without tracking users](#measuring-without-tracking-users)
 - [What the repository already does vs. what only you can do](#what-the-repository-already-does-vs-what-only-you-can-do)
 
-> **Published status (2.0.2):** The repository is live at
+> **Published status (2.0.3):** The repository is live at
 > <https://github.com/S-hadowHeart/beforetube> (`main` + `gh-pages`), release
-> [`v2.0.2`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2)
-> carries the signed arm64 APK and checksum with native media controls and
-> background/screen-off playback (superseding `v2.0.1`, the embed-playback fix,
-> and `v2.0.0`), and the static overview is at
-> <https://s-hadowheart.github.io/beforetube/>. Repository creation, repo
+> [`v2.0.3`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.3)
+> carries the signed arm64 APK and checksum with in-app updates (check,
+> on-device download, SHA-256 verification, Android installer handoff), and the
+> static overview is at <https://s-hadowheart.github.io/beforetube/>.
+> `v2.0.2` (media controls + background playback), `v2.0.1` (embed fix) and
+> `v2.0.0` remain available as superseded releases. Repository creation, repo
 > configuration, Pages, and releases are **done**. The sections below
 > remain as the reference for forks and future releases; what is still left for
 > the maintainer is listed under
@@ -110,21 +111,22 @@ cat dist/beforetube-android.apk.sha256
 
 - [x] The checksum in `dist/beforetube-android.apk.sha256` matches the
       checksum route on the site and the docs:
-      `ede569fb97e66f5a8fd2e43442aff232d581ef0b5e05121d6b14c75f70bbbd45`
-      (v2.0.2 release APK, 26,293,707 bytes; cert SHA-256
+      `3f5ac2792cf6aa0f72ea2bcf87eadcd7169db2f743773dc6bca51d5653b296d6`
+      (v2.0.3 release APK, 26,314,278 bytes; cert SHA-256
       `b0eaff5c…dd14e`).
-- [x] Tag `v2.0.2` and create the GitHub Release — published at
-      <https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2> with
+- [x] Tag `v2.0.3` and create the GitHub Release — published at
+      <https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.3> with
       notes and the APK + `.sha256` assets (GitHub marks it **Latest**).
-      `v2.0.1` (embed playback fix; checksum `b0f49932…63d6ad`,
-      26,276,936 bytes) and `v2.0.0` remain available for history but are
-      superseded. v2.0.2 adds notification/lock-screen/headset/Bluetooth media
-      controls and background/screen-off playback.
+      v2.0.3 adds in-app updates: GitHub Releases check, on-device download,
+      SHA-256 verification, and Android installer handoff. `v2.0.2` (media
+      controls + background playback; checksum `ede569fb…bbbd45`,
+      26,293,707 bytes), `v2.0.1` (embed playback fix) and `v2.0.0` remain
+      available for history but are superseded.
 - [x] The Release page shows the APK as a downloadable asset; both assets
       download from `/releases/latest/download/…`. A self-hosted server without
       `dist/` redirects `/download/beforetube-android.apk` to
       `${REPO_URL}/releases/latest`.
-- [x] `npm test` is green on the tagged commit (38/38 locally; CI workflow in
+- [x] `npm test` is green on the tagged commit (44/44 locally; CI workflow in
       `docs/ci-workflow.yml` is still to be enabled, see item 6 above).
 - [ ] Verifying the downloaded APK on a second machine gives the same SHA-256
       (verified from the public release URL here against local `dist/`), and
@@ -143,7 +145,7 @@ Do these in order; each one feeds the next:
 2. **Repo public** with topics, social preview, green CI, and README checked in
    incognito.
 3. **Tagged release** with APK + checksum (GitHub is now a working install
-   path; Obtainium works immediately).
+   path; in-app updates work from 2.0.3+ and Obtainium works for any release).
 4. **Search engines:** submit sitemap in Google Search Console and Bing Webmaster
    Tools; check `/robots.txt`, `/sitemap.xml`, `/llms.txt`.
 5. **Small communities first** where self-promotion is welcome and feedback is
@@ -255,12 +257,15 @@ this is not news.
 >
 > The APK bundles its own Node.js server and web app and runs entirely on the
 > phone on 127.0.0.1 — no account, no hosting, no ads/trackers, no third-party
-> SDKs. It only asks for normal permissions (network access, wake lock, and a
-> media-playback foreground service), so there are no runtime permission
-> prompts. ~25 MB, arm64, Android 7.0+. Native media controls work from the
-> notification shade, lock screen, headset and Bluetooth, and playback keeps
-> going with the app backgrounded or the screen off. Accounts and your library
-> stay in the app's private storage.
+> SDKs. Its permissions are normal (network access, wake lock, and a
+> media-playback foreground service) with no runtime prompts, plus Android's
+> "Install unknown apps" toggle that the in-app updater asks for once. ~25 MB,
+> arm64, Android 7.0+. Native media controls work from the notification shade,
+> lock screen, headset and Bluetooth, and playback keeps going with the app
+> backgrounded or the screen off. Updates happen inside the app: it checks
+> GitHub Releases, downloads the new APK, verifies its SHA-256 and opens
+> Android's installer, keeping accounts and your library. Accounts and your
+> library stay in the app's private storage.
 >
 > It's not on Play; it's on GitHub Releases (and PWA install works from the
 > site with no sideload warnings). Play Protect will show the usual
@@ -338,7 +343,9 @@ does not mirror content.
 - **Obtainium:** no submission needed. Users point Obtainium at
   `https://github.com/<owner>/beforetube` once a release with the APK asset
   exists. Make sure the latest release's notes include the checksum so
-  Obtainium's release page reads clearly.
+  Obtainium's release page reads clearly. From 2.0.3+ the app's own in-app
+  updater already handles this, so Obtainium is optional (and a fallback for
+  users who prefer it).
 - **IzzyOnDroid:** after 2–3 days of stable release and with the fastlane
   metadata in this repo, open an issue at
   <https://codeberg.org/IzzyOnDroid/repodata/issues> with the repo URL and
@@ -377,7 +384,7 @@ does not mirror content.
 | Day −3 | Deploy HTTPS instance, set `PUBLIC_URL`, verify `/robots.txt`, `/sitemap.xml`, `/llms.txt` | you |
 | Day −3 | Run `node scripts/configure-repo.mjs <owner>/beforetube`, rebuild APK, commit, push | you |
 | Day −2 | Submit sitemaps to Google/Bing; check repo in incognito | you |
-| Day −1 | Tag `v2.0.2`, attach APK + `.sha256`, set social preview and topics | you |
+| Day −1 | Tag `v2.0.3`, attach APK + `.sha256`, set social preview and topics | you |
 | Day 0 morning | Post to the smallest fitting community first; fix any issues it finds | you |
 | Day 0 afternoon | Show HN (only when you can monitor comments for several hours) | you |
 | Day +2 | Reddit posts (one subreddit at a time) | you |
@@ -414,16 +421,18 @@ If you want numbers:
   <https://s-hadowheart.github.io/beforetube/>
 - Public repository <https://github.com/S-hadowHeart/beforetube> with
   description, topics, homepage, MIT license, and release
-  [`v2.0.2`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.2)
-  (signed arm64 APK + checksum, verified against local `dist/`; `v2.0.1`
-  embed fix and `v2.0.0` remain as earlier releases)
+  [`v2.0.3`](https://github.com/S-hadowHeart/beforetube/releases/tag/v2.0.3)
+  (signed arm64 APK + checksum, verified against local `dist/`; `v2.0.2`
+  media controls, `v2.0.1` embed fix and `v2.0.0` remain as earlier releases)
 - `/about`, `/android`, `/privacy` pages with canonical/OG/JSON-LD metadata
 - `robots.txt`, `sitemap.xml`, `llms.txt`, PWA manifest and service worker
 - Self-host assets: Dockerfile, `.dockerignore`, `render.yaml`, deployment
   guide
 - Android app: Gradle-free build, signed release APK + checksum, in-app
   install page, fastlane metadata, native media controls + background and
-  screen-off playback, verified on an Android 15 emulator
+  screen-off playback, in-app updates (GitHub Releases check, on-device
+  download, SHA-256 verification, Android installer handoff), verified on an
+  Android 15 emulator
 - This launch kit
 
 **Only you can do (needs your accounts and choices):**

@@ -2,7 +2,7 @@
 // the web app installable. API calls are never cached, and YouTube iframes or
 // thumbnails stay untouched because they are cross-origin.
 
-const VERSION = '2.0.2';
+const VERSION = '2.0.3';
 const CACHE = `beforetube-shell-v${VERSION}`;
 const SHELL = [
   '/',
@@ -14,6 +14,7 @@ const SHELL = [
   '/css/pages.css',
   '/css/v2.css',
   '/css/site.css',
+  '/js/android-update.js',
   '/js/app.js',
   '/js/channel.js',
   '/js/icons.js',

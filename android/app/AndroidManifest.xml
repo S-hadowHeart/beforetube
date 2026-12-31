@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.beforetube.app"
-    android:versionCode="20002"
-    android:versionName="2.0.2">
+    android:versionCode="20003"
+    android:versionName="2.0.3">
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -18,6 +18,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Lets the in-app updater hand a verified download to Android's package
+         installer. Android still asks the user to confirm the install, and the
+         first update needs the "Install unknown apps" toggle for BeforeTube in
+         system settings. No other app is affected. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -47,6 +52,12 @@
              and dismiss buttons. Not exported; only our PendingIntents reach it. -->
         <receiver
             android:name=".MediaActionReceiver"
+            android:exported="false" />
+
+        <!-- Receives the package installer's result for an in-app update
+             session. Not exported; only our session PendingIntent reaches it. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
             android:exported="false" />
 
         <!-- Keeps the process alive while a video is loaded so lock-screen,

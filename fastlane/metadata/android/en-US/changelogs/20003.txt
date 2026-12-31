@@ -1,0 +1,6 @@
+BeforeTube 2.0.3 adds in-app updates for the Android APK.
+
+- New Update app entry in the account menu and sidebar: check GitHub Releases, download the newer signed APK inside the app, verify its SHA-256 checksum, then confirm once in Android's installer.
+- No browser or file manager needed; accounts, playlists and history stay on the device.
+- First update may ask you to allow "Install unknown apps" for BeforeTube.
+- New REQUEST_INSTALL_PACKAGES permission, used only to hand a verified update to Android's package installer.

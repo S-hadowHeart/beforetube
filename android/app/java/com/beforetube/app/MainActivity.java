@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
   private FrameLayout root;
   private MediaWebView webView;
   private AndroidMediaControls mediaControls;
+  private AppUpdater appUpdater;
   private View loadingView;
   private TextView loadingStatus;
   private View errorView;
@@ -106,7 +107,7 @@ public class MainActivity extends Activity {
   private View fullscreenView;
   private WebChromeClient.CustomViewCallback fullscreenCallback;
 
-  private String appVersion = "2.0.2";
+  private String appVersion = "2.0.3";
   private volatile boolean destroyed = false;
   private volatile boolean nodeStarted = false;
   private volatile boolean nodeExited = false;
@@ -126,6 +127,7 @@ public class MainActivity extends Activity {
     webView = createWebView();
     mediaControls =
         new AndroidMediaControls(this, (action, valueMs) -> dispatchMediaAction(action, valueMs));
+    appUpdater = new AppUpdater(this, appVersion);
     webView.addJavascriptInterface(new MediaBridge(), "BeforeTubeAndroid");
     root.addView(
         webView,
@@ -156,7 +158,7 @@ public class MainActivity extends Activity {
     } catch (Exception ignored) {
       // Fall through to the build-time default.
     }
-    return "2.0.2";
+    return "2.0.3";
   }
 
   @SuppressLint("SetJavaScriptEnabled")
@@ -606,7 +608,7 @@ public class MainActivity extends Activity {
   // Media controls bridge: page -> system notification, system buttons -> page.
   // ---------------------------------------------------------------------------
 
-  /** Receives player state updates from the bundled local page. */
+  /** Receives player state updates and update commands from the bundled local page. */
   public final class MediaBridge {
     @JavascriptInterface
     public void updateMediaState(String json) {
@@ -624,6 +626,51 @@ public class MainActivity extends Activity {
             });
       }
     }
+
+    @JavascriptInterface
+    public String getUpdateState() {
+      AppUpdater updater = appUpdater;
+      if (updater == null || destroyed) return "{}";
+      return updater.snapshotJson();
+    }
+
+    @JavascriptInterface
+    public void checkForAppUpdate() {
+      AppUpdater updater = appUpdater;
+      if (updater != null && !destroyed) updater.checkForUpdate();
+    }
+
+    @JavascriptInterface
+    public void downloadAppUpdate() {
+      AppUpdater updater = appUpdater;
+      if (updater != null && !destroyed) updater.downloadAndInstallUpdate();
+    }
+
+    @JavascriptInterface
+    public void cancelAppUpdate() {
+      AppUpdater updater = appUpdater;
+      if (updater != null && !destroyed) updater.cancelAppUpdate();
+    }
+
+    @JavascriptInterface
+    public void openInstallPermission() {
+      AppUpdater updater = appUpdater;
+      if (updater != null && !destroyed) updater.openInstallPermissionSettings();
+    }
+  }
+
+  /** Pushes updater state to the page as a JSON object argument. */
+  void dispatchUpdateEvent(String json) {
+    if (destroyed || webView == null || json == null) return;
+    final String argument = json;
+    runOnUiThread(
+        () -> {
+          MediaWebView view = webView;
+          if (destroyed || view == null) return;
+          view.evaluateJavascript(
+              "window.__beforetubeUpdateEvent&&window.__beforetubeUpdateEvent(" + argument + ");",
+              null);
+        });
   }
 
   private void dispatchMediaAction(String action, long valueMs) {
@@ -807,11 +854,16 @@ public class MainActivity extends Activity {
     super.onResume();
     if (webView != null) webView.onResume();
     if (mediaControls != null) mediaControls.onHostResume();
+    if (appUpdater != null) appUpdater.onHostResume();
   }
 
   @Override
   protected void onDestroy() {
     destroyed = true;
+    if (appUpdater != null) {
+      appUpdater.release();
+      appUpdater = null;
+    }
     if (mediaControls != null) {
       mediaControls.release();
       mediaControls = null;

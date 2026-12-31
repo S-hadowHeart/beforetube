@@ -78,7 +78,8 @@ APK as a first-run seed.
 | **Run locally / self-host** | Trying it, privacy, hacking on it | No (local) / yes (public) | None |
 | **Installable PWA** | Phones, tablets, desktops | HTTPS deployment of your instance | None — browser install prompt |
 | **Self-contained Android APK** | Android users without a hosted instance | No — bundles its own server | Yes: Android's standard "unknown app" / Play Protect warning |
-| **Obtainium** | Getting APK updates from GitHub releases | No | Same sideload prompt once |
+| **Obtainium** | Tracking APK releases outside the app (optional) | No | Same sideload prompt once |
+| **In-app updater** | Updating the APK from 2.0.3 onward | No | One Android install confirmation per update |
 | **Google Play** | — | — | Not listed; see [Android docs](docs/ANDROID.md#publishing-checklist) |
 
 - **PWA:** open your HTTPS deployment (or `http://localhost:3001` locally) in
@@ -92,9 +93,15 @@ APK as a first-run seed.
   Verify against the published `.sha256` file. Built without Gradle; checked
   statically (signature, manifest, alignment, size) and runtime-tested on an
   Android 15 emulator (API 35, x86_64 test build of the same sources — launch,
-  on-device server, watch page, persistence, `403 AFTER_CUTOFF`, and native
-  media controls with background/screen-off playback). Built-in install guide:
-  `/android` page and [docs/ANDROID.md](docs/ANDROID.md).
+  on-device server, watch page, persistence, `403 AFTER_CUTOFF`, native media
+  controls with background/screen-off playback, and the in-app updater:
+  GitHub check, on-device download, SHA-256 verification, Android installer
+  confirmation, and an in-place upgrade that kept the account and library).
+  Once 2.0.3+ is installed, **Update app** in the menu downloads, verifies, and
+  hands new releases to Android's installer without a browser or file manager;
+  the first update asks for "Install unknown apps" for BeforeTube and Android
+  always asks to confirm the install. Built-in install guide: `/android` page
+  and [docs/ANDROID.md](docs/ANDROID.md).
 - If you host BeforeTube somewhere public, set `PUBLIC_URL` to that origin so
   the app's install button, canonical URLs, and Open Graph tags point at it
   (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
@@ -315,7 +322,7 @@ host/proxy headers) and `REPO_URL`.
 | `/android` | Android install landing: PWA option + APK download card, checksum link, sideload/Play Protect steps, PWA-vs-APK comparison, FAQ, JSON-LD (`SoftwareApplication`) |
 | `/privacy` | Plain-language privacy policy: no analytics/ads/tracking, what is stored locally, cookies, logs/hosting caveats, rights, contact |
 | `/manifest.webmanifest` | PWA manifest: name, colors, maskable + any icons, shortcuts, screenshots |
-| `/sw.js` | Service worker (v2.0.2): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
+| `/sw.js` | Service worker (v2.0.3): precaches the app shell + standalone pages/styles; never caches `/api/` or `/download/`; offline navigation fallback |
 | `/robots.txt` | Allows `/`, disallows `/api/` and `/download/`, points to the sitemap |
 | `/sitemap.xml` | The four public pages with `lastmod`, `changefreq`, `priority` |
 | `/llms.txt` | Markdown site guide for LLM crawlers (project summary, pages, API, install links) |
@@ -363,6 +370,22 @@ app on the phone**:
   non-exported foreground service (`mediaPlayback`, reusing the media
   notification) that keeps the process alive while a video is loaded, and a
   non-exported receiver for the notification action buttons.
+- `android/app/java/.../AppUpdater.java` and `UpdateInstallReceiver.java` —
+  in-app updater. Checks `api.github.com/repos/S-hadowHeart/beforetube/releases/latest`
+  (assets `beforetube-android.apk` + `beforetube-android.apk.sha256`, download
+  URLs restricted to the repo's GitHub Releases path, drafts/prereleases
+  skipped), downloads into `cacheDir/updates/`, verifies SHA-256 while
+  streaming and again on disk, then commits a `PackageInstaller` session whose
+  `PendingIntent` targets the non-exported receiver. The receiver shows
+  Android's install confirmation (the system always requires one) and reports
+  the result back. The JS bridge (`getUpdateState`, `checkForAppUpdate`,
+  `downloadAppUpdate`, `cancelAppUpdate`, `openInstallPermission`) and shared
+  `public/js/android-update.js` module drive the account-menu **Update app**
+  entry, the sidebar version button, the update modal, and the `/android` page
+  card when opened inside the APK. Auto-checks at most every 12 hours and
+  notifies once per version. From version 2.0.3 the first update asks for
+  "Install unknown apps" for BeforeTube and resumes automatically after the
+  toggle is enabled.
 - **Background and screen-off playback** — while a video is loaded,
   `MainActivity` keeps the WebView's page visibility active when the Activity is
   backgrounded and the service/wake lock keep audio playing with the screen off.
@@ -381,10 +404,14 @@ app on the phone**:
 - Package `com.beforetube.app`, minSdk 24 (Android 7.0), targetSdk 35,
   `arm64-v8a`, release APK ≈ 25 MB. Permissions: `INTERNET`,
   `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, and
-  `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — all normal permissions with no runtime
-  prompt; cleartext HTTP is allowed only to `127.0.0.1`/`localhost`.
+  `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — normal permissions with no runtime
+  prompt — plus `REQUEST_INSTALL_PACKAGES`, Android's special "Install unknown
+  apps" access, used only to hand a verified update to the system package
+  installer (granted once in Settings; Android still asks to confirm every
+  install). Cleartext HTTP is allowed only to `127.0.0.1`/`localhost`.
 - Accounts and libraries live in the app's private storage (`filesDir/data/`),
-  persist across app updates, and are removed on uninstall.
+  persist across app updates (including in-app updates — same package and
+  signing key, higher `versionCode`), and are removed on uninstall.
 
 Build it yourself without Gradle or Android Studio:
 
@@ -400,8 +427,9 @@ release signing key at `android/keystore/release.keystore` on first build (both
 gitignored — **back up the keystore**; updates must be signed with the same key).
 See [android/README.md](android/README.md) for every environment override and
 [docs/ANDROID.md](docs/ANDROID.md) for the user install guide, Play Protect
-explanation, emulator testing, and publishing checklist (GitHub releases,
-Obtainium, IzzyOnDroid, F-Droid, Play Store constraints).
+explanation, in-app updater architecture, emulator testing, and publishing
+checklist (GitHub releases, Obtainium, IzzyOnDroid, F-Droid, Play Store
+constraints).
 
 ## Deploying
 

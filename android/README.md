@@ -24,6 +24,25 @@ WebView (http://localhost:47821)  ──HTTP──▶  127.0.0.1:47821  ──�
   requests `INTERNET`, `ACCESS_NETWORK_STATE`, plus the normal media-playback
   permissions `WAKE_LOCK`, `FOREGROUND_SERVICE`, and
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`; none of them triggers a runtime prompt.
+  `REQUEST_INSTALL_PACKAGES` is declared only for the in-app updater: it is
+  Android's special "Install unknown apps" access, granted once by the user in
+  system settings, and Android still shows its own install confirmation every
+  time.
+- **In-app updates.** From 2.0.3, `AppUpdater` checks the latest published
+  GitHub release (`S-hadowHeart/beforetube`, assets `beforetube-android.apk` +
+  `beforetube-android.apk.sha256`, download URLs restricted to the repo's
+  `releases/download/` path, drafts/prereleases skipped), downloads into
+  `cacheDir/updates/`, verifies SHA-256 while streaming and on disk, then
+  commits a `PackageInstaller` session. `UpdateInstallReceiver` (not exported)
+  shows Android's confirmation screen and reports the result. The web UI is
+  shared `public/js/android-update.js`: the account-menu **Update app** entry,
+  the sidebar version button, the update modal, and the `/android` page card
+  when opened inside the APK. The bridge exposes `getUpdateState`,
+  `checkForAppUpdate`, `downloadAppUpdate`, `cancelAppUpdate`, and
+  `openInstallPermission`; state is pushed back with
+  `window.__beforetubeUpdateEvent(json)`. Auto-check runs at most every 12
+  hours and a new version notifies once. Same signing key + higher
+  `versionCode` keeps accounts and the library.
 - **System media controls.** The web player reports its state through the
   `BeforeTubeAndroid.updateMediaState(json)` JavaScript bridge. The shell
   publishes a native `MediaSession` and `MediaStyle` notification (title,
@@ -46,7 +65,9 @@ WebView (http://localhost:47821)  ──HTTP──▶  127.0.0.1:47821  ──�
 | Path | Purpose |
 | --- | --- |
 | `app/AndroidManifest.xml` | Package `com.beforetube.app`, launcher activity, permissions, `extractNativeLibs=true`, API 24–35 |
-| `app/java/com/beforetube/app/MainActivity.java` | WebView host, asset extraction, Node startup + health poll, loading/error UI, external links, fullscreen video, back handling, `MediaBridge` JS interface, visibility sync |
+| `app/java/com/beforetube/app/MainActivity.java` | WebView host, asset extraction, Node startup + health poll, loading/error UI, external links, fullscreen video, back handling, `MediaBridge` JS interface (media + updater), visibility sync |
+| `app/java/com/beforetube/app/AppUpdater.java` | In-app updater: GitHub release check, SHA-256-verified download into app cache, `PackageInstaller` session, permission + resume handling, state snapshots |
+| `app/java/com/beforetube/app/UpdateInstallReceiver.java` | Non-exported receiver for the installer session result; launches Android's confirmation screen |
 | `app/java/com/beforetube/app/AndroidMediaControls.java` | `MediaSession`, `MediaStyle` notification, artwork loader, notification/session/media-button action handling, foreground-service + wake-lock lifecycle |
 | `app/java/com/beforetube/app/PlaybackService.java` | Non-exported `mediaPlayback` foreground service reusing the media notification (notification ID `47821`) |
 | `app/java/com/beforetube/app/MediaActionReceiver.java` | Non-exported receiver for notification action broadcasts (play, pause, next, dismiss/close) |
@@ -121,7 +142,13 @@ For CI, create your own keystore once and pass it via secrets/env (`BT_KEYSTORE`
 ### Version bumps
 
 - `android:versionCode` / `android:versionName` in `app/AndroidManifest.xml`
-  (currently `20002` / `2.0.2`) must increase for every published update.
+  (currently `20003` / `2.0.3`) must increase for every published update.
+- Keep `MainActivity`'s `appVersion` default (`2.0.3`), the JSON-LD versions and
+  `public/sw.js` `VERSION` in sync, and add a
+  `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` file.
+- In-app updates compare the release tag's `X.Y.Z` numerically with the
+  installed `versionName`, so always bump the version and `versionCode` for a
+  new release; never re-upload assets under an existing tag.
 - The extraction logic keys off `versionName`: when it changes, the Activity
   replaces `filesDir/app/` with the freshly bundled web app while keeping the
   user's `filesDir/data/` (accounts, playlists, history, subscriptions).
@@ -138,5 +165,11 @@ JAVA_HOME=... ANDROID_HOME=... BT_ABI=x86_64 BT_OUTPUT=/tmp/beforetube-x86_64.ap
 "$ANDROID_HOME/platform-tools/adb" install -r /tmp/beforetube-x86_64.apk
 ```
 
-See [docs/ANDROID.md](../docs/ANDROID.md) for the full emulator, media-control
-verification, release, and store-publishing walkthrough.
+To exercise the updater against GitHub, build a lower-version test variant
+from a copy of the source (for example `2.0.1` / `versionCode 20001`), install
+it, and run the check. The release assets are arm64-only, but the Android 15
+x86_64 emulator can install the arm64 release over the test build; the
+installer always stops for its own confirmation.
+
+See [docs/ANDROID.md](../docs/ANDROID.md) for the full emulator, in-app updater,
+media-control, release, and store-publishing walkthrough.

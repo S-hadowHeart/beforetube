@@ -65,3 +65,40 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 }
 
 refreshInstallButtons();
+
+// In-app APK update card on /android when this page is shown inside the
+// BeforeTube Android app. The main app shell has its own update modal; this
+// gives the Android page inside the APK the same native updater.
+async function setupInAppUpdate() {
+  const panel = document.getElementById('in-app-update');
+  const body = document.getElementById('in-app-update-body');
+  if (!panel || !body || !/ BeforeTubeAndroid\//.test(navigator.userAgent || '')) return;
+  let update;
+  try {
+    update = await import('./android-update.js');
+  } catch {
+    return;
+  }
+  if (!update.hasNativeUpdater()) return;
+  const updater = update.createAndroidUpdater({
+    onUpdate(next, prev) {
+      const changed =
+        !prev ||
+        prev.state !== next.state ||
+        prev.message !== next.message ||
+        prev.updateAvailable !== next.updateAvailable ||
+        prev.latestVersion !== next.latestVersion ||
+        prev.currentVersion !== next.currentVersion ||
+        prev.canInstall !== next.canInstall ||
+        prev.releaseUrl !== next.releaseUrl;
+      if (changed) body.innerHTML = update.appUpdateBodyHtml(next);
+      else if (next.state === 'downloading') update.patchAppUpdateProgress(body, next);
+    },
+  });
+  if (!updater.setup()) return;
+  update.bindUpdateActions(body, updater);
+  panel.hidden = false;
+  updater.autoCheck();
+}
+
+void setupInAppUpdate();
